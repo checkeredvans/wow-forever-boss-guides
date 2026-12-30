@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+<title>WoW Forever – Raid Boss Reference</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --panel2: #1e222b; --border: #2a2f3a;
+    --text: #d8dce4; --muted: #8b93a3; --accent: #e0a84a; --accent2: #6cb2eb;
+    --tank: #6cb2eb; --heal: #6fcf8a; --dps: #e57373; --warn: #f0b429;
+  }
+  * { box-sizing: border-box; }
+  /* Text scales gently with window width: ~15px on small laptops up to 18px on large monitors */
+  html { font-size: clamp(15px, 0.4vw + 10px, 18px); }
+  body { margin: 0; font-size: 1rem; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--text); line-height: 1.55; display: flex; min-height: 100vh; }
+  a { color: var(--accent2); }
+  /* Sidebar */
+  nav { width: 270px; flex-shrink: 0; background: var(--panel); border-right: 1px solid var(--border);
+        position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 18px 14px; }
+  nav h1 { font-size: 1.05rem; margin: 0 0 4px; color: var(--accent); letter-spacing: .02em; }
+  nav .brand { margin: 0 0 14px; text-align: center; }
+  nav .brand img { display: block; width: 100%; max-width: 230px; height: auto; margin: 0 auto 6px;
+                   filter: drop-shadow(0 4px 10px rgba(0,0,0,.6)); }
+  nav .brand h1 { margin: 0; }
+  /* Display font: Cinzel from Google Fonts; falls back to the page's normal font if it can't load */
+  nav .brand h1, .raid-header h2 { font-family: "Cinzel", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 700; }
+  nav .brand h1 { letter-spacing: .03em; }
+  .raid-header h2 { letter-spacing: .04em; }
+  #search { width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border);
+            background: var(--panel2); color: var(--text); font-size: .9rem; margin-bottom: 14px; }
+  .raid-group { margin-bottom: 14px; }
+  .raid-group h2 { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
+                   margin: 0 0 6px; }
+  .raid-group a { display: block; padding: 5px 8px; border-radius: 5px; text-decoration: none;
+                  color: var(--text); font-size: .9rem; }
+  .raid-group a:hover, .raid-group a.active { background: var(--panel2); color: var(--accent); }
+  .raid-group a .n { color: var(--muted); font-size: .75rem; margin-right: 6px; }
+  /* Main */
+  main { flex: 1; min-width: 0; padding: 28px 36px 80px; max-width: 1900px; }
+  /* Two columns whenever each can be at least 700px wide; otherwise one. Adapts to window, zoom and sidebar. */
+  .boss { container: boss / inline-size; }
+  .boss-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 700px), 1fr));
+               gap: 0 32px; align-items: start; }
+  .col-right { container-type: inline-size; }
+  .col-left > h4:first-child, .col-right > h4:first-child { margin-top: 0; }
+  @container boss (max-width: 1431px) { .col-right > h4:first-child { margin-top: 20px; } }
+  /* Raid banner — sticks to the top while you scroll through that raid's bosses */
+  .raid-header { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px;
+                 margin: 48px -36px 22px; padding: 14px 36px;
+                 background: linear-gradient(90deg, rgba(224,168,74,.22), rgba(224,168,74,.06) 45%, rgba(15,17,21,.96) 80%), var(--bg);
+                 border-top: 1px solid rgba(224,168,74,.35); border-bottom: 2px solid var(--accent);
+                 box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+  .raid-header:first-child { margin-top: -28px; }
+  .raid-avatar { width: 56px; height: 56px; border-radius: 12px; flex-shrink: 0; object-fit: cover;
+                 border: 2px solid var(--accent); background: var(--panel2); }
+  .raid-avatar.ph { display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.3rem; color: var(--accent); }
+  .raid-header .rh-kicker { font-size: .72rem; text-transform: uppercase; letter-spacing: .16em; color: var(--muted); }
+  .raid-header h2 { margin: 0; font-size: 1.9rem; line-height: 1.15; color: var(--accent); letter-spacing: .01em;
+                    text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+  .raid-header p { margin: 2px 0 0; color: var(--muted); font-size: .88rem; }
+  @media (max-width: 800px) { .raid-header { margin-left: -16px; margin-right: -16px; padding: 12px 16px; }
+                              .raid-header h2 { font-size: 1.45rem; } }
+  .boss { background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+          padding: 22px 26px; margin-bottom: 26px; scroll-margin-top: 110px; }
+  .boss h3 { margin: 0 0 4px; font-size: 1.45rem; }
+  .boss .wing { color: var(--muted); font-size: .85rem; margin-bottom: 14px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .stat { background: var(--panel2); border: 1px solid var(--border); border-radius: 6px;
+          padding: 5px 10px; font-size: .82rem; }
+  .stat b { color: var(--accent); font-weight: 600; }
+  .summary { font-size: .97rem; margin-bottom: 18px; }
+  h4 { margin: 20px 0 8px; font-size: .82rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; }
+  td.ab { font-weight: 600; white-space: nowrap; color: #f2e3c6; }
+  td.tm { color: var(--muted); font-size: .84rem; width: 8.5em; }
+  .roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .role.all { grid-column: 1 / -1; }
+  @media (max-width: 900px) { .roles { grid-template-columns: 1fr; } }
+  @container (max-width: 640px) { .roles { grid-template-columns: 1fr; } }
+  .role { background: var(--panel2); border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+  .role h5 { margin: 0; padding: 8px 12px; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em;
+             display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); }
+  .role h5 .tag { width: 22px; height: 22px; }
+  .role.tank h5 { color: var(--tank); background: rgba(108,178,235,.12); }
+  .role.heal h5 { color: var(--heal); background: rgba(111,207,138,.12); }
+  .role.dps h5  { color: var(--dps);  background: rgba(229,115,115,.12); }
+  .role.all h5  { color: var(--accent); background: rgba(224,168,74,.12); }
+  .role.tank { border-color: rgba(108,178,235,.3); } .role.heal { border-color: rgba(111,207,138,.3); }
+  .role.dps { border-color: rgba(229,115,115,.3); } .role.all { border-color: rgba(224,168,74,.3); }
+
+  .tag.all { background: #8a6410; }
+  .role ul, .tips ul { margin: 0; padding-left: 18px; font-size: .9rem; }
+  .role ul { padding: 12px 16px 12px 34px; }
+  .role li, .tips li { margin-bottom: 4px; }
+  .tips { background: rgba(240,180,41,.07); border: 1px solid rgba(240,180,41,.3); border-radius: 8px; padding: 12px 14px; }
+  .tips h5 { margin: 0 0 6px; color: var(--warn); font-size: .9rem; }
+  .loot { font-size: .88rem; color: var(--muted); }
+  .loot span { display: inline-block; background: var(--panel2); color: #c9a0ff; border-radius: 4px;
+               padding: 2px 7px; margin: 2px 3px 2px 0; font-size: .82rem; }
+  /* Boss header with portrait */
+  .boss-head { display: flex; gap: 18px; align-items: center; margin-bottom: 14px; }
+  .portrait { width: 96px; height: 96px; border-radius: 10px; flex-shrink: 0; object-fit: cover;
+              background: var(--panel2); border: 2px solid var(--accent); }
+  img.portrait { width: auto; height: 104px; max-width: 170px; object-fit: contain; border: none;
+                 background: radial-gradient(ellipse at center, rgba(224,168,74,.16), transparent 70%);
+                 filter: drop-shadow(0 3px 6px rgba(0,0,0,.6)); }
+  .portrait.ph { display: flex; align-items: center; justify-content: center; font-size: 1.9rem;
+                 font-weight: 700; color: var(--accent); }
+  .boss-head .wing { margin-bottom: 0; }
+  /* Ability icons + role tags */
+  td.ab .abwrap { display: flex; align-items: center; gap: 9px; }
+  .aicon { width: 34px; height: 34px; border-radius: 5px; border: 1px solid #000; box-shadow: 0 0 0 1px #4a4f5c;
+           flex-shrink: 0; background: var(--panel2); }
+  td.ab a { text-decoration: none; display: inline-flex; }
+  td.ab a.abname { color: #f2e3c6; border-bottom: 1px dotted rgba(242,227,198,.4); }
+  td.ab a.abname:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  td.ab a:hover .aicon { box-shadow: 0 0 0 1px var(--accent); }
+  a.ref { color: #f2e3c6; text-decoration: none; border-bottom: 1px dotted rgba(242,227,198,.45); }
+  a.ref:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  /* Loot pane */
+  .lootbox { margin-top: 20px; border: 1px solid rgba(201,160,255,.3); border-radius: 8px; background: var(--panel2); overflow: hidden; }
+  .lootbox summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+                     background: rgba(163,53,238,.10); user-select: none; }
+  .lootbox summary::-webkit-details-marker { display: none; }
+  .lootbox summary:hover { background: rgba(163,53,238,.18); }
+  .lootbox .lt { font-size: .82rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: #c9a0ff; }
+  .lootbox .lc { font-size: .8rem; color: var(--muted); }
+  .lootbox .chev { margin-left: auto; color: #c9a0ff; transition: transform .15s; }
+  .lootbox[open] .chev { transform: rotate(90deg); }
+  .loot-table td { padding: 5px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .loot-table tr:last-child td { border-bottom: none; }
+  .loot-table td.li { width: 38px; padding-right: 0; }
+  .loot-table td.lty { color: var(--muted); font-size: .84rem; text-align: right; white-space: nowrap; }
+  .aicon.sm { width: 26px; height: 26px; display: block; }
+  a.item { text-decoration: none; font-weight: 600; }
+  a.item:hover { text-decoration: underline; }
+  a.item.q5 { color: #ff8000; } a.item.q4 { color: #b77df5; } a.item.q3 { color: #4a9cf5; } a.item.q2 { color: #3ccf3c; }
+  .tags { display: flex; gap: 3px; margin-top: 3px; }
+  .tag { width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+  .tag svg { width: 13px; height: 13px; }
+  .tag.tank { background: #1f4f7a; } .tag.healer { background: #1f6b3a; }
+  .tag.dps { background: #7a2626; } .tag.important { background: #8a6410; }
+  .tag.dispel { background: #5b3a8a; } .tag.interrupt { background: #8a4210; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: .78rem; color: var(--muted); margin: 0 0 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .diagram { margin-top: 10px; }
+  .diagram img { max-width: 100%; border-radius: 8px; border: 1px solid var(--border); }
+  .diagram a { font-size: .88rem; }
+  .dgal { margin-top: 10px; }
+  .dtabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .dtab { background: var(--panel2); color: var(--muted); border: 1px solid var(--border); border-radius: 999px;
+          padding: 4px 12px; font: inherit; font-size: .8rem; cursor: pointer; }
+  .dtab:hover { color: var(--text); border-color: var(--accent); }
+  .dtab.on { background: rgba(224,168,74,.15); color: var(--accent); border-color: var(--accent); }
+  .dview { position: relative; }
+  .dview .diagram { margin-top: 0; }
+  .dnav { position: absolute; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 50%;
+          border: 1px solid var(--border); background: rgba(15,17,21,.75); color: var(--text); font-size: 1.3rem;
+          line-height: 1; cursor: pointer; opacity: .7; }
+  .dnav:hover { opacity: 1; border-color: var(--accent); color: var(--accent); }
+  .dnav.prev { left: 8px; } .dnav.next { right: 8px; }
+  .dcount { position: absolute; right: 10px; bottom: 12px; font-size: .75rem; color: var(--text);
+            background: rgba(15,17,21,.75); padding: 2px 8px; border-radius: 999px; }
+  .dview:has(.dfail) .dnav, .dview:has(.dfail) .dcount { position: static; transform: none; margin: 6px 6px 0 0; }
+  .diagram img { display: block; }
+
+  .boss.pending { max-width: 980px; }
+  .known { margin: 0 0 4px; padding-left: 20px; font-size: .93rem; }
+  .known li { margin-bottom: 4px; }
+  .coming { display: flex; gap: 12px; align-items: center; margin-top: 18px; padding: 14px 16px; border-radius: 8px;
+            border: 1px dashed rgba(108,178,235,.5); background: rgba(108,178,235,.07); color: var(--text); font-size: .92rem; }
+  .coming b { color: var(--accent2); }
+  .coming-icon { font-size: 1.5rem; }
+  #toc .soon { font-size: .65rem; text-transform: uppercase; letter-spacing: .06em; color: var(--accent2);
+               border: 1px solid rgba(108,178,235,.5); border-radius: 999px; padding: 0 6px; margin-left: 4px; vertical-align: 1px; }
+  .source { margin-top: 18px; font-size: .8rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 10px; }
+  .hidden { display: none !important; }
+  @media (max-width: 800px) {
+    body { flex-direction: column; }
+    nav { width: 100%; height: auto; position: relative; }
+    main { padding: 20px 16px 60px; }
+  }
+  @media print {
+    nav { display: none; } body { background: #fff; color: #000; }
+    .boss { break-inside: avoid; background: #fff; border-color: #ccc; }
+  }
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand"><img src="https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blt527dd61848a757c7/6aa3316cad92093ee45628fd/camelot-logo-gamepage.png" alt="" onerror="this.remove()"><h1>WoW Forever Raid Reference</h1></div>
+  <input id="search" type="search" placeholder="Search bosses or abilities…">
+  <div id="toc"></div>
+</nav>
+<main id="content"></main>
+
+<script>
+/* =====================================================================
+   DATA — add raids and bosses here. Everything else renders from it.
+   Each boss: name, slug, wing, difficulty, length, setup, summary,
+   image (boss portrait: URL, relative file path, or data: URI — optional),
+   diagram (positioning image URL — optional),
+   abilities[{name, icon, tags[], timing, desc}], roles{tank, heal, dps, all},
+   tips[], loot[], source
+
+   spell = Wowhead (Forever) spell ID — name + icon link to WH_BASE + "spell=" + id.
+   icon  = WoW icon file name from the spell's Wowhead page (e.g. "spell_nature_thorns"),
+           served from Wowhead's image CDN (ICON_BASE).
+   tags  = any of "tank", "healer", "dps", "important", "dispel".
+   ===================================================================== */
+const ICON_BASE = "https://wow.zamimg.com/images/wow/icons/large/";
+const WH_BASE = "https://www.wowhead.com/forever/";
+const RAIDS = [
+  {
+    name: "Hyjal Summit",
+    avatar: "https://www.method.gg/images/guides/raids/hyjal-summit-avatar.png",
+    note: "13 bosses · 20 players",
+    bosses: [
+      {
+        name: "Bandalar",
+        slug: "bandalar",
+        image: "https://www.method.gg/images/guides/raids/hyjal-summit/bandalar.png",
+        diagram: "https://www.method.gg/images/uploads/guides/1012261-wow-forever-bandalar-boss-guide-raid-positioning.jpg",
+        wing: "Opening boss",
+        difficulty: "2/5",
+        length: "3–4 min",
+        setup: "2–3 tanks · 4–5 healers · 12–14 DPS (mixed)",
+        summary: "Single-phase, timer-driven fight. Every minute the boss casts Force of Nature, summoning Treants that add tanks gather and drag onto the boss for cleave, followed shortly by an Entangling Roots + Heaven's Wrath combo. Most wipes come from that Entangling Roots → Heaven's Wrath sequence.",
+        abilities: [
+          { name: "Force of Nature", spell: 1250316, icon: "spell_nature_naturesblessing", tags: ["tank"], timing: "~15–20s, then every 60s",
+            desc: "Summons 7 Treants (~30k HP each). Add tanks collect them all and stack them on the boss so they die to cleave/AoE." },
+          { name: "Entangling Roots", spell: 1250381, icon: "spell_nature_stranglevines", tags: [], timing: "~45s, then every 60s",
+            desc: "Roots one player for 9s, landing a few seconds (3–5s) before Heaven's Wrath. Dispel immediately so they can move." },
+          { name: "Heaven's Wrath", spell: 1250387, icon: "ability_vehicle_electrocharge", tags: ["important"], timing: "~48s, then every 60s",
+            desc: "Hits 3 targeted players hard plus anyone within 10 yards of them. Targets get roughly 5s to spread out." },
+          { name: "Wild Slash", spell: 1250494, icon: "inv_sword_1h_nature_d_01", tags: ["tank"], timing: "~every 20s",
+            desc: "Frontal tank buster that hits everything in front of the boss. Only the tank stands in front." },
+          { name: "Thorns Aura", spell: 1330887, icon: "spell_nature_thorns", tags: [], timing: "Passive",
+            desc: "Melee attackers take damage when hitting the boss. Minor alone, dangerous when someone is already low." }
+        ],
+        roles: {
+          tank: [
+            "MT grabs the boss on pull and turns him away from the raid right away.",
+            "MT: use a defensive (Last Stand, Templar's Bulwark, etc.) going into Wild Slash if sitting around 5–6k HP.",
+            "1–2 add tanks pick up every Treant each minute and bring them into the boss."
+          ],
+          heal: [
+            "Pre-assign: 2–3 on the main tank, 2 on the add tanks.",
+            "Passive AoE healing (e.g. Prayer of Mending) covers Thorns Aura chip damage.",
+            "Expect to pull initial Treant aggro — add tanks need a moment.",
+            "Paladins/Priests: dispel Entangling Roots instantly, or call for it before Heaven's Wrath. Paladins can Blessing of Protection a healer who has Treant aggro."
+          ],
+          dps: [
+            "Hit the boss while Force of Nature Treants spawn; swap to adds once tanks have threat.",
+            "Melee: spread fast when you get Heaven's Wrath.",
+            "If Thorns Aura damage gets heavy, melee can lean onto the adds."
+          ],
+          all: [
+            "Everyone except the tank stays behind the boss.",
+            "Ranged and healers pre-spread ~10 yards apart across the lower half of the platform — this mostly solves Heaven's Wrath on its own."
+          ]
+        },
+        tips: [
+          "Entangling Roots + Heaven's Wrath is the wipe mechanic — dispel speed matters most.",
+          "Assign healers to tanks before the pull to avoid tank deaths.",
+          "Timers in the source guide vary slightly between sections; treat them as approximate."
+        ],
+        loot: ["Seed of Eternity (trinket)", "Eskhandar's Left Claw", "Bandalar's Grasp", "Dreampiercer",
+               "Ironoak Breastplate", "Vest of the Lightless Sky", "Moonwoven Leggings", "Starbreaker Gauntlets", "+ more (20 items total)"],
+        source: "https://www.method.gg/wow-forever/raids/hyjal-summit/bandalar"
+      },
+      {
+        name: "Ancient of Decay",
+        slug: "ancient-of-decay",
+        image: "https://www.method.gg/images/guides/raids/hyjal-summit/ancient-of-decay.png",
+        diagram: "https://www.method.gg/images/uploads/guides/11122699-ancient-of-decay-mycosis-and-putrefaction.jpg",
+        wing: "Undead wing – 1st boss",
+        difficulty: "3/5",
+        length: "3–4 min",
+        setup: "2–3 tanks · 4–5 healers · 12–14 DPS",
+        summary: "A dispel-and-positioning fight rather than a DPS check. Dispelling Mycosis leaves mushroom patches on the ground, so the raid has to dispel only in planned spots and walk the boss along a consistent path as the room fills up. Bad mushroom placement is what kills raids here.",
+        abilities: [
+          { name: "Putrid Strike", spell: 1258277, icon: "ability_smash", tags: ["tank"], timing: "Frequent",
+            desc: "Instant tank hit for ~3k. Only really dangerous stacked with Rotting Breath's healing reduction." },
+          { name: "Rotting Breath", spell: 1258572, icon: "spell_deathknight_necroticplague", tags: ["tank"], timing: "Periodic",
+            desc: "Frontal cone: −25% healing taken for 30s, stacking if recast before it expires. Tank swap to stay at 2 stacks or fewer." },
+          { name: "Mycosis", spell: 1258971, icon: "inv_mushroom_09", tags: ["important"], timing: "Repeated, 2 players",
+            desc: "Nature damage every second until dispelled. Dispelling drops a mushroom patch; standing in a patch reapplies Mycosis. Only dispel in the assigned safe spot." },
+          { name: "Spore-Scarred", spell: 1258753, icon: "ability_creature_disease_03", tags: [], timing: "From patches",
+            desc: "Permanent stacking debuff from mushroom patches: +20% nature damage taken per stack. Cannot be removed." },
+          { name: "Putrefaction", spell: 1258974, icon: "ability_creature_poison_06", tags: ["important"], timing: "~every 30–40s",
+            desc: "7s channel that spawns exploding mushrooms under players. They despawn after exploding." }
+        ],
+        roles: {
+          tank: [
+            "Face the boss away so only the tank eats Rotting Breath.",
+            "Swap after 1–2 stacks of Rotting Breath.",
+            "Move the boss along the same planned path every time.",
+            "Bring a third tank if the first two build up too many Spore-Scarred stacks."
+          ],
+          heal: [
+            "Stack with the ranged group.",
+            "Tank healing is cut by Rotting Breath — plan cooldowns around high stacks plus Putrid Strike.",
+            "Only dispel Mycosis once the target is standing in the dispel spot."
+          ],
+          dps: [
+            "Melee and ranged each hold one stack (or stand behind the boss).",
+            "With Mycosis: go to the dispel side, get dispelled, then move to the clean side for Putrefaction."
+          ],
+          all: [
+            "Pre-assign a dispel area away from the raid.",
+            "As one side fills with mushrooms, move the boss to the other side — same path for Mycosis and Putrefaction every cycle.",
+            "During Putrefaction: move as little as possible and stack on assigned players; moving too far or too fast causes overlaps."
+          ]
+        },
+        tips: [
+          "Biggest failure: dropping mushroom patches in the wrong place and clogging the room.",
+          "The fight loops: Mycosis dispels → boss reposition → Putrefaction. No formal phases."
+        ],
+        loot: ["Wyr'raendor, the Rotcleaver (2H)", "Bulwark of Lost Seasons (shield)",
+               "Cloth / leather / mail / plate pieces", "Neck & back", "+ more (20 items total)"],
+        source: "https://www.method.gg/wow-forever/raids/hyjal-summit/ancient-of-decay"
+      },
+      {
+        name: "Time-Lost Battalion",
+        slug: "time-lost-battalion",
+        wing: "Undead wing – 2nd boss",
+        difficulty: "2/5",
+        length: "4–5 min",
+        setup: "2–3 tanks · 4–5 healers · 12–14 DPS",
+        image: "https://www.method.gg/images/guides/raids/hyjal-summit/time-lost-battalion.png",
+        diagram: [
+          { src: "https://www.method.gg/images/uploads/guides/11122667-time-lost-battalion-boss-guide-phase-1.jpg", label: "Vaelorian" },
+          { src: "https://www.method.gg/images/uploads/guides/11122618-time-lost-battalion-boss-guide-phase-2.jpg", label: "Basaltus" },
+          { src: "https://www.method.gg/images/uploads/guides/11122694-time-lost-battalion-boss-guide-phase-3.jpg", label: "Astraea" }
+        ],
+        summary: "Three bosses fought in rotation — Vaelorian, then Basaltus, then Astraea — with add waves throughout. Each boss wakes up when the previous one hits 50% and goes dormant at 40%, so two are briefly up at once. After one full loop the cycle repeats from 40% down to 0%, with hand-offs at 10%. The fight is mostly about tank coordination.",
+        abilities: [
+          { name: "Chaos Brand", spell: 1290793, icon: "ability_demonhunter_fierybrand", tags: ["tank"], timing: "Vaelorian",
+            desc: "8s debuff on the tank that sets their area on fire. The tank keeps moving (or the other tank taunts) so the fire is dragged away from the raid." },
+          { name: "Fel Fire", spell: 1313148, icon: "spell_fire_felfire", tags: [], timing: "Vaelorian",
+            desc: "Ground patches left behind by Chaos Brand. Don't stand in them." },
+          { name: "Fel Kindling", spell: 1290729, icon: "spell_fire_felimmolation", tags: ["dispel"], timing: "Vaelorian",
+            desc: "Magic debuff on 4 players that burns them and anyone near them. Dispel quickly." },
+          { name: "Metamorphosis", spell: 1291019, icon: "spell_shadow_shadowform", tags: ["tank"], timing: "Vaelorian",
+            desc: "10s demon form during which he spams Chaotic Attack. Ends with a threat wipe — the tank must taunt immediately." },
+          { name: "Chaotic Attack", spell: 1294592, icon: "creatureportrait_infernal_ball_02", tags: [], timing: "Vaelorian",
+            desc: "Missiles at random players with a 10-yard splash. Stay spread ~10 yards." },
+          { name: "Avalanche Wave", spell: 1291107, icon: "spell_shaman_earthquake", tags: [], timing: "Basaltus",
+            desc: "Light raid-wide damage plus a knock-up. Safe to ignore." },
+          { name: "Boulder Toss", spell: 1291080, icon: "inv_stone_14", tags: ["important"], timing: "Basaltus",
+            desc: "Boulder thrown in the direction he faces. Likely lethal — move out of its path." },
+          { name: "Curse of the Mountain", spell: 1313153, icon: "spell_nature_stranglevines", tags: ["dispel"], timing: "Basaltus",
+            desc: "10s root with ticking shadow damage, usually right before Boulder Toss. Decurse immediately." },
+          { name: "Phasic Rend", spell: 1291146, icon: "inv_jewelcrafting_90_reagent_purple", tags: ["tank"], timing: "Astraea",
+            desc: "Stacking arcane DoT on the tank that hits the whole raid when it expires. Rarely passes 2 stacks, so a swap usually isn't needed." },
+          { name: "Prismatic Aegis", spell: 1291152, icon: "spell_arcane_arcanetorrent", tags: ["important"], timing: "Astraea",
+            desc: "Large absorb shield that pulses raid-wide arcane damage until broken, plus avoidable arcane orbs. Burn the shield, heal through it." },
+          { name: "Arcane Bloom", spell: 1313330, icon: "spell_arcane_invocation", tags: ["dispel"], timing: "Astraea",
+            desc: "Heavy arcane damage on one player until dispelled; explodes and knocks them up on dispel. Leave the raid first, then get dispelled." }
+        ],
+        roles: {
+          all: [
+            "Order: Vaelorian → Basaltus (at Vaelorian 50%) → Astraea (at Basaltus 50%); each boss goes dormant at 40%.",
+            "Second loop: same order, hand-offs at 10%, each boss removed at 0%.",
+            "Don't swap to the new boss until the old one goes dormant.",
+            "Spread ~10 yards during Vaelorian for Fel Kindling and Chaotic Attack."
+          ],
+          tank: [
+            "The tank not on the boss picks up the add waves, and that same tank picks up the next boss when it activates.",
+            "Vaelorian: kite during Chaos Brand; taunt the instant Metamorphosis ends.",
+            "Basaltus: keep his facing (and Boulder Toss) away from the raid.",
+            "Astraea: watch Phasic Rend stacks.",
+            "Put your strongest tank on Basaltus both times — plan a taunt swap on Astraea (first loop) or Vaelorian (second loop) to make it line up."
+          ],
+          heal: [
+            "Consider assigning a healer to whichever tank is collecting adds.",
+            "Dispel all 4 Fel Kindling targets; decurse Curse of the Mountain fast.",
+            "Astraea is the healing check: heal through Prismatic Aegis pulses.",
+            "Only dispel Arcane Bloom once the target is clear of the raid."
+          ],
+          dps: [
+            "Kill adds once tanks have threat, ideally cleaving them on the boss.",
+            "Max damage into Prismatic Aegis to break the shield quickly.",
+            "Mages, Balance and Feral Druids help decurse Curse of the Mountain.",
+            "Arcane Bloom on you: run out of the raid so you can be dispelled."
+          ]
+        },
+        tips: [
+          "Boulder Toss kills — a rooted player (Curse of the Mountain) can't dodge it, so decurse first.",
+          "Metamorphosis ending wipes threat; a late taunt means Vaelorian loose in the raid.",
+          "Vaelorian's abilities aren't on fixed timers and can come in any order."
+        ],
+        loot: [],
+        source: "https://www.method.gg/wow-forever/raids/hyjal-summit/time-lost-battalion"
+      },
+      {
+        name: "Sylvestris Dusksong",
+        slug: "sylvestris-dusksong",
+        wing: "Hippogriff wing – final boss",
+        difficulty: "2/5",
+        length: "5–6 min",
+        setup: "2 tanks · 4–5 healers · 14 DPS",
+        image: "https://www.method.gg/images/guides/raids/hyjal-summit/sylvestris-dusksong.png",
+        diagram: [
+          { src: "https://www.method.gg/images/uploads/guides/13122613-sylvestris-phase-1-positioning.jpg", label: "Phase 1" },
+          { src: "https://www.method.gg/images/uploads/guides/13122675-sylvestris-phase-2-positioning-stormwraith.jpg", label: "Phase 2" },
+          { src: "https://www.method.gg/images/uploads/guides/13122643-sylvestris-phase-3-positioning-stormwraith.jpg", label: "Phase 3" }
+        ],
+        summary: "Sylvestris and her hippogriff Stormwraith share one health pool across three phases: Sylvestris alone (100–80%), Stormwraith alone (80–60%), then both together (60–0%). The fight is decided by spread positioning against Ricochet, Storm Leap and Rain of Arrows, fast decursing of Ruination, and clean tank swaps.",
+        abilities: [
+          { name: "Charged Shot", spell: 1272771, icon: "ability_hunter_zenarchery", tags: ["tank"], timing: "P1 & P3 · ~17–22s",
+            desc: "4s cast that hits the tank for ~8k unmitigated, knocks them back and wipes threat. The other tank taunts during the cast." },
+          { name: "Rain of Arrows", spell: 1272606, icon: "inv_ammo_arrow_01", tags: [], timing: "P1 & P3",
+            desc: "20s arrow field on a random player's location. Move out; tanks reposition the boss if it lands on melee." },
+          { name: "Ricochet", spell: 1272758, icon: "inv_ability_darkrangerhunter_blackarrow", tags: [], timing: "P1 & P3",
+            desc: "Arrow that bounces up to 20 times between nearby players for ~2k each. Spread 11+ yards." },
+          { name: "Elune's Grace", spell: 1272794, icon: "spell_holy_elunesgrace", tags: [], timing: "At 80%",
+            desc: "Sylvestris takes 99% less damage and goes inactive while Stormwraith fights. Removed at 60%." },
+          { name: "Storm Leap", spell: 1272962, icon: "ability_heroicleap", tags: [], timing: "P2 & P3",
+            desc: "Leap to a random player for ~2.3k nature damage within 10 yards, plus a 30% slow. Stay spread." },
+          { name: "Ruination", spell: 1272973, icon: "misc_icon", tags: ["dispel", "important"], timing: "P2 & P3 · ~20s",
+            desc: "Curse on 8 players that deals ~8–10k shadow damage after 10s — lethal. Decurse immediately." },
+          { name: "Rupture", spell: 1272982, icon: "ability_rogue_rupture", tags: ["tank"], timing: "P2 & P3",
+            desc: "Stacking bleed on the tank. Swap at 2–3 stacks in Phase 2." },
+          { name: "Lightning Aura", spell: 1307008, icon: "spell_nature_lightning", tags: [], timing: "P3",
+            desc: "Constant damage to everyone within 10 yards of Stormwraith. Heal through it." }
+        ],
+        roles: {
+          all: [
+            "Phases: Sylvestris (100–80%) → Stormwraith (80–60%) → both (60–0%), one shared health pool.",
+            "Ranged and healers spread 11+ yards using the whole room; melee in two groups left and right at max melee range.",
+            "Spread decursers (Mages, Druids) evenly so every player is in range for Ruination.",
+            "Be careful moving for Rain of Arrows — stacking up right before a Storm Leap is deadly."
+          ],
+          tank: [
+            "Phase 1: tank against the pillar so Charged Shot's knockback is short; taunt during every Charged Shot cast.",
+            "Phase 2: swap at 2–3 Rupture stacks; reposition after Storm Leap.",
+            "Phase 3: one tank per boss, swap bosses after each Charged Shot — that also handles Rupture.",
+            "Move the boss if Rain of Arrows lands on you or melee."
+          ],
+          heal: [
+            "Assign tank healers before the pull; the rest cover the raid.",
+            "Top the raid off after Ricochet and Rain of Arrows.",
+            "Decurse Ruination the moment it lands.",
+            "Phase 3: melee need steady healing against Lightning Aura (Prayer of Mending helps)."
+          ],
+          dps: [
+            "Stay spread for Ricochet and Storm Leap; move out of Rain of Arrows.",
+            "Mages, Balance and Feral Druids help decurse Ruination.",
+            "Phase 3: keep both bosses stacked — strong for cleave classes like Warriors."
+          ]
+        },
+        tips: [
+          "Ruination is a death sentence if not decursed within 10 seconds.",
+          "In Phase 3 Rain of Arrows, Ricochet and Storm Leap have no fixed timers and can overlap into big burst damage.",
+          "Taunt during Charged Shot's cast, not after, so the boss never turns on the raid."
+        ],
+        loot: [],
+        source: "https://www.method.gg/wow-forever/raids/hyjal-summit/sylvestris-dusksong"
+      },
+      {
+        name: "Old Gloomlurker",
+        slug: "old-gloomlurker",
+        wing: "Recommended 2nd boss",
+        difficulty: "1/5",
+        length: "~3 min",
+        setup: "2 tanks · 4 healers · 14 DPS",
+        image: "https://www.method.gg/images/guides/raids/hyjal-summit/old-gloomlurker.png",
+        diagram: ["https://www.method.gg/images/uploads/guides/11122629-hyjal-summit-raid-old-gloomlurker-positioning.jpg"],
+        summary: "A simple novelty fight. A permanent mist limits everyone's sight to 23 yards, and every ~45 seconds the boss hides a Mist-Forgotten Horror somewhere nearby. A strike team finds and kills it while the tanks keep the boss away from it. Once the raid has the add hunt down, it's straightforward.",
+        abilities: [
+          { name: "Unnerving Mist", spell: 1271816, icon: "ability_argus_deathfog", tags: [], timing: "Whole fight",
+            desc: "Players can't see anything 23+ yards away until the boss dies." },
+          { name: "Beseech the Mists", spell: 1315307, icon: "ability_vanish", tags: ["important"], timing: "30s, then ~45s",
+            desc: "Summons a Mist-Forgotten Horror within 50 yards. It doesn't need tanking and casts Renewing Fog and Writhing Agony until killed." },
+          { name: "Gruesome Wail", spell: 1271848, icon: "spell_shadow_deathscream", tags: ["healer"], timing: "~12s, then ~15–20s",
+            desc: "~1.7k physical damage to everyone within 30 yards. Armor reduces it; heal through." },
+          { name: "Mournful Blow", spell: 1306438, icon: "ability_kick", tags: ["tank"], timing: "Periodic",
+            desc: "Knocks the tank back and wipes their threat. Off-tank taunts immediately." },
+          { name: "Renewing Fog", spell: 1289927, icon: "ability_monk_renewingmists", tags: [], timing: "Horror",
+            desc: "Heals the Horror while Old Gloomlurker is close to it. Tank drags the boss away." },
+          { name: "Writhing Agony", spell: 1271867, icon: "spell_warlock_soulburn", tags: [], timing: "Horror",
+            desc: "Raid-wide damage every 2s for as long as the Horror lives." }
+        ],
+        roles: {
+          all: [
+            "Before the pull, place markers around the arena edge and tank the boss in the middle of them.",
+            "Call out the Horror's location by marker so the tank can move away and DPS can collapse on it."
+          ],
+          tank: [
+            "Tank the boss centrally and pull him away from the Horror so Renewing Fog can't heal it.",
+            "Off-tank taunts right after every Mournful Blow.",
+            "The Horror doesn't need a tank."
+          ],
+          heal: [
+            "Two healers go with the DPS to hunt the Horror; two stay with the tanks.",
+            "Heal through Gruesome Wail — it's only dangerous if the Horror lives too long."
+          ],
+          dps: [
+            "Ranged lead the search for the Horror during Beseech the Mists.",
+            "Fully focus the Horror until it's dead, then return to the boss."
+          ]
+        },
+        tips: [
+          "A slow Horror kill stacks Writhing Agony on top of Gruesome Wail — that's the only real danger.",
+          "Markers are what make the add hunt work through the mist."
+        ],
+        loot: [],
+        source: "https://www.method.gg/wow-forever/raids/hyjal-summit/old-gloomlurker"
+      },
+      {
+        name: "Gharalis the Abyssal",
+        slug: "gharalis-the-abyssal",
+        wing: "Crocolisk wing – 2nd boss",
+        difficulty: "2/5",
+        length: "2–4 min",
+        setup: "2 tanks · 4 healers · 14 DPS",
+        image: "https://www.method.gg/images/guides/raids/hyjal-summit/gharalis-the-abyssal.png",
+        diagram: ["https://www.method.gg/images/uploads/guides/13122688-wow-forever-hyjal-summit-gharalis-positioning.jpg"],
+        summary: "Gharalis is possessed by Kathris the Haunted. Kill Gharalis to force Kathris out; she then has 30 seconds before she climbs back in and restores him to full health. The encounter ends when Kathris is pushed to 40%. Start: collect the four Pearls of Elune from the deep water (avoid the Underdusk Frenzy packs, which one-shot) to bring the boss to the platform.",
+        abilities: [
+          { name: "Vicious Bite", spell: 1263129, icon: "ability_racial_cannibalize", tags: ["tank"], timing: "~20s",
+            desc: "~10k unmitigated hit on the tank plus a heavy 20s bleed. Taunt swap every time." },
+          { name: "Boiling Scream", spell: 1263086, icon: "ability_ironmaidens_corruptedblood", tags: ["healer"], timing: "Frequent",
+            desc: "Raid-wide hit plus a 30s undispellable DoT. Expect it up most of the time; heal through." },
+          { name: "Rotting Spit", spell: 1263738, icon: "spell_yorsahj_bloodboil_purple", tags: [], timing: "Periodic",
+            desc: "Three slow acid globs that hit on impact and leave damaging pools. Easy to see and dodge." },
+          { name: "Reeking Miasma", spell: 1298627, icon: "ability_creature_poison_01", tags: ["important"], timing: "Periodic",
+            desc: "Debuff on 3 players (can include the tank): nature damage to them and nearby players plus a 30% slow. Only removed by entering the water." },
+          { name: "Unstable Possession", spell: 1287664, icon: "ui_darkshore_warfront_horde_banshee", tags: [], timing: "When Kathris returns",
+            desc: "Gharalis deals 5% more damage but takes 20% more. He dies faster, but everything hurts more." }
+        ],
+        roles: {
+          all: [
+            "Pre-pull: Unending Breath / Water Breathing for everyone; Druids in Aquatic Form are best for grabbing the 4 Pearls. Don't pull the Underdusk Frenzy packs (Mind Soothe / Soothe Animal help).",
+            "Fight loop: kill Gharalis → Kathris active for 30s → she re-possesses him at full health. Kathris at 40% ends the fight.",
+            "Spread around the platform near the water so anyone with Reeking Miasma can reach it quickly — without leaving Rotting Spit pools that block the paths."
+          ],
+          tank: [
+            "Keep Gharalis next to the water.",
+            "Taunt swap after every Vicious Bite, and if the active tank gets Reeking Miasma.",
+            "Keep moving the boss out of Rotting Spit pools.",
+            "Tank Kathris right beside Gharalis's corpse for smooth hand-backs. She only melees."
+          ],
+          heal: [
+            "Boiling Scream keeps the raid under constant pressure.",
+            "Prioritise Reeking Miasma targets — combined with Boiling Scream it gets dangerous.",
+            "Support the tank carrying the Vicious Bite bleed."
+          ],
+          dps: [
+            "Reeking Miasma on you: step into the water and stay spread on the way.",
+            "Save damage cooldowns for Kathris — the faster she reaches 40%, the fewer Gharalis cycles."
+          ]
+        },
+        tips: [
+          "Each extra cycle buffs Gharalis via Unstable Possession, so burning Kathris matters.",
+          "Underdusk Frenzy packs in the water one-shot everyone, tanks included."
+        ],
+        loot: [],
+        source: "https://www.method.gg/wow-forever/raids/hyjal-summit/gharalis-the-abyssal"
+      },
+      {
+        name: "Kathris the Haunted",
+        slug: "kathris-the-haunted",
+        wing: "Undead wing – final boss (recommended 4th)",
+        difficulty: "4/5",
+        length: "3–4 min",
+        setup: "2 tanks · 4 healers · 14 DPS",
+        image: "https://www.method.gg/images/guides/raids/hyjal-summit/kathris-the-haunted.png",
+        diagram: ["https://www.method.gg/images/uploads/guides/12122619-kathris-ghost-spawn-location.jpg"],
+        summary: "A step up in difficulty and a real DPS check. The main phase is a standard interrupt / decurse / taunt-swap kit. At 30%, 20% and 10% she runs intermissions that mark players to spawn ghosts, which walk to her and blow up the raid if they arrive. Every ghost spawned also makes her stronger for the rest of the fight.",
+        abilities: [
+          { name: "Shriek", spell: 1269546, icon: "spell_shadow_deathsembrace", tags: ["interrupt"], timing: "Main phase",
+            desc: "2s cast: raid-wide shadow damage and a 6s silence on everyone. Must be interrupted." },
+          { name: "Tortured Mind", spell: 1289435, icon: "spell_shadow_possession", tags: ["dispel"], timing: "Main phase",
+            desc: "Curse on 7 players. Anyone still cursed after 12s is mind-controlled. Decurse as top priority." },
+          { name: "Shrouding Bolt", spell: 1269404, icon: "spell_shadow_shadowbolt", tags: ["tank"], timing: "Main phase",
+            desc: "Heavy hit on the tank; the next Shrouding Bolt on them within 25s deals double damage. Taunt swap after every cast." },
+          { name: "Haunt", spell: 1269554, icon: "ability_warlock_haunt", tags: ["healer"], timing: "Main phase",
+            desc: "Short cast, then pulsing raid-wide shadow damage. Heal through." },
+          { name: "Soul Vigor", spell: 1270187, icon: "inv_shadowflame_nova", tags: [], timing: "After intermissions",
+            desc: "+2% shadow damage for every ghost spawned (about +10% after intermission 1, +26% after intermission 2)." },
+          { name: "Soul Tether", spell: 1270498, icon: "inv_shadowflame_orb", tags: ["important"], timing: "30% · 20% · 10%",
+            desc: "Cast from the centre of the room; applies Soul Rip to 5, then 8, then 10 players. Fears anyone standing on her." },
+          { name: "Soul Rip", spell: 1269555, icon: "spell_shadow_haunting", tags: ["important"], timing: "Intermissions · 5s",
+            desc: "Damages the target and nearby players, then leaves a shadow pool and spawns a ghost that walks to Kathris. Ghosts that reach her hit the raid hard and stack a worsening debuff." }
+        ],
+        roles: {
+          all: [
+            "Intermissions at 30% / 20% / 10%: don't stand on Kathris when Soul Tether finishes (fear).",
+            "Soul Rip on you: run far from the boss and loosely group with the other Soul Rip targets so the ghosts spawn together for AoE.",
+            "Ghosts can be stunned but not slowed — chain every stun you have (Holy Wrath is excellent).",
+            "10% intermission (10 ghosts): either handle it, or place ghosts far away, stun-lock them and burn Kathris."
+          ],
+          tank: [
+            "Taunt swap after every Shrouding Bolt.",
+            "Interrupt Shriek reliably.",
+            "Off-tank helps kill ghosts during intermissions."
+          ],
+          heal: [
+            "Decurse every Tortured Mind before 12 seconds are up.",
+            "Keep the raid topped up through Haunt.",
+            "Help stun or damage ghosts where you can."
+          ],
+          dps: [
+            "Mages decurse Tortured Mind.",
+            "Intermissions: full focus on ghosts, using stuns as soon as they spawn.",
+            "Melee have no main-phase jobs — just maximise damage."
+          ]
+        },
+        tips: [
+          "Every ghost spawned permanently buffs her via Soul Vigor, so damage before each intermission matters.",
+          "A missed Shriek interrupt silences the whole raid for 6 seconds.",
+          "A missed Tortured Mind turns raid members into mind-controlled enemies."
+        ],
+        loot: [],
+        source: "https://www.method.gg/wow-forever/raids/hyjal-summit/kathris-the-haunted"
+      },
+      {
+        name: "Anara Chillwind",
+        slug: "anara-chillwind",
+        wing: "Snow wing – 1st boss",
+        difficulty: "3/5",
+        length: "2–3 min",
+        setup: "2 tanks · 4–5 healers · 14 DPS",
+        image: "https://www.method.gg/images/guides/raids/hyjal-summit/anara-chillwind.png",
+        diagram: [
+          { src: "https://www.method.gg/images/uploads/guides/12122674-anara-positioning-phase-1.jpg", label: "Phase 1" },
+          { src: "https://www.method.gg/images/uploads/guides/12122625-anara-positioning-phase-2.jpg", label: "Phase 2" }
+        ],
+        summary: "An execution fight rather than a damage or healing check. Phase 1 (arcane) is the hard part: Starfall kills anyone who doesn't move, and Lunar Mark must be dispelled in planned spots, not instantly. Phase 2 (shadow), after Lunar Cascade at ~50%, is easier. Umbral Mark dispels are placed next to old Collapsing Stars so they suck them up and clear space.",
+        abilities: [
+          { name: "Lunar Mark", spell: 1271351, icon: "spell_nature_moonglow", tags: ["important", "dispel"], timing: "P1 · ~15–20s",
+            desc: "Heavy arcane DoT on 6 players until dispelled; dispelling leaves a Collapsing Star. Move to the assigned spot first, then dispel." },
+          { name: "Collapsing Star", spell: 1271414, icon: "spell_nature_wispsplode", tags: [], timing: "P1",
+            desc: "Pool left by a dispelled Lunar Mark: arcane damage and a slow to anyone inside." },
+          { name: "Starfall", spell: 1286114, icon: "ability_druid_starfall", tags: ["important"], timing: "P1",
+            desc: "Stars land a couple of seconds after the cast where players were standing. Usually fatal, but the radius is small — a short move avoids it." },
+          { name: "Lunar Fire", spell: 1270650, icon: "spell_nature_starfall", tags: ["tank", "dispel"], timing: "P1",
+            desc: "Arcane DoT on the tank; dispelling it blasts the tank and everyone nearby. Swap, run to the far side of the ring, then dispel." },
+          { name: "Lunar Cascade", spell: 1288388, icon: "spell_arcane_starfire", tags: ["healer"], timing: "~50% (transition)",
+            desc: "Three waves of arcane damage with knockbacks from the centre. Heal through or line-of-sight it under the bridge." },
+          { name: "Umbral Mark", spell: 1271352, icon: "artifactability_balancedruid_newmoon", tags: ["important", "dispel"], timing: "P2 · ~15–20s",
+            desc: "Shadow version of Lunar Mark on 6 players. Its dispel pool pulls in nearby players and eats nearby Phase 1 Collapsing Stars." },
+          { name: "Umbral Fire", spell: 1270651, icon: "spell_nature_starfall", tags: ["tank", "dispel"], timing: "P2",
+            desc: "Shadow version of Lunar Fire. Same handling: swap, run across the ring, then dispel." },
+          { name: "Singularity", spell: 1293991, icon: "inv_engineering_90_blackhole", tags: [], timing: "~2:30",
+            desc: "15s channel from the centre that pulls everyone in and kills anyone who reaches the shadow mass. Spread far away. Many groups kill her before it." }
+        ],
+        roles: {
+          all: [
+            "Pull: boss on the outer edge of the inner ring, right of the bridge; raid in a loose stack outside the ring, behind the boss.",
+            "Assign one direction for marked players to go for dispels (behind the raid, toward the bridge) and a separate direction for the Starfall move (clockwise).",
+            "Starfall: when the cast ends, the whole stack shifts a short distance clockwise.",
+            "Phase 2: no Starfall — move around freely as space fills up; stay far from Anara during Singularity."
+          ],
+          tank: [
+            "Lunar Fire / Umbral Fire: other tank taunts, debuffed tank runs to the opposite side of the ring to be dispelled.",
+            "Lunar Mark / Umbral Mark on you: go to the assigned dispel spot like everyone else.",
+            "Move with the raid after Starfall."
+          ],
+          heal: [
+            "Only dispel Lunar Mark once the player is in position — never instantly — but don't wait so long that they die.",
+            "Phase 2: dispel Umbral Mark away from player stacks and near old Collapsing Stars.",
+            "Heal through Lunar Cascade, or line-of-sight it under the bridge."
+          ],
+          dps: [
+            "Stay stacked behind the boss; go to your dispel spot when marked.",
+            "Move with the raid after every Starfall."
+          ]
+        },
+        tips: [
+          "Starfall is the progression wall in Phase 1 — a stationary player is a dead player.",
+          "Dispelling marks in the wrong place fills the room with Collapsing Stars; Phase 2's Umbral Mark dispels are how you clean them up."
+        ],
+        loot: [],
+        source: "https://www.method.gg/wow-forever/raids/hyjal-summit/anara-chillwind"
+      },
+      {
+        name: "Elder Minderel",
+        slug: "elder-minderel",
+        wing: "Bear wing – 2nd boss",
+        difficulty: "3/5",
+        length: "6–7 min",
+        setup: "2–3 tanks · 4 healers · 13–14 DPS",
+        image: "https://www.method.gg/images/guides/raids/hyjal-summit/elder-minderel.png",
+        diagram: [
+          { src: "https://www.method.gg/images/uploads/guides/13122628-elder-minderel-boss-guide-phase-1-positioning.jpg", label: "Phase 1" },
+          { src: "https://www.method.gg/images/uploads/guides/13122671-elder-minderel-boss-guide-phase-2-positioning.jpg", label: "Phase 2" }
+        ],
+        summary: "An add-wave fight in two phases. Phase 1: healers restore the captive Ala'ro to full health while the raid handles two Huntresses and waves of druid adds. At 100% Ala'ro breaks Minderel's shield and Phase 2 begins: kill the boss while adds keep coming, clear his three-type debuff wave, and dodge Cyclone. Druid of the Claw adds one-shot whoever they reach, so they're always the top kill.",
+        abilities: [
+          { name: "Huntress Aelandra", npc: 254160, icon: "inv_staff_01", tags: ["tank"], timing: "P1 · right side",
+            desc: "Bouncing Glaive, Lucent Beam ground beams, and Lunar Rage at 50% (big damage to everyone nearby for 15s). Both Huntresses gain 15% damage when near each other." },
+          { name: "Huntress Sylandris", npc: 254161, icon: "inv_staff_01", tags: ["tank"], timing: "P1 · left side",
+            desc: "Same kit as Huntress Aelandra. Keep the two apart." },
+          { name: "Druid of the Claw", npc: 270765, icon: "misc_icon", tags: ["important"], timing: "P1 & P2 · ~30s",
+            desc: "Berserk bears (+200% attack speed, +500% damage) that run at their top-threat target and kill them on arrival. Tank holds aggro and kites; everyone slows and stuns." },
+          { name: "Druid of the Talon", npc: 270764, icon: "spell_shadow_lifedrain02", tags: [], timing: "P1 & P2",
+            desc: "Phase 1: drains Ala'ro with Debilitate, undoing healing. Phase 2: attacks players and needs a tank." },
+          { name: "Blackthorne Sentinel", npc: 270731, icon: "misc_icon", tags: ["tank"], timing: "P1 & P2",
+            desc: "Melee-only adds (~500–600 per hit). Low priority, but don't let them pile up on the tanks." },
+          { name: "Prismatic Affliction", spell: 1286043, icon: "spell_nature_wispsplodegreen", tags: ["important"], timing: "P2 · ~50s",
+            desc: "Puts Bloom, Wither and Enfeeble on ~4 players each at the same time. Everyone helps remove them." },
+          { name: "Enfeeble", spell: 1288558, icon: "spell_shadow_felmending", tags: ["dispel"], timing: "P2",
+            desc: "Curse: −25% damage dealt and a large shadow hit after 10s. Decurse." },
+          { name: "Bloom", spell: 1288559, icon: "spell_nature_nullifypoison", tags: ["dispel"], timing: "P2",
+            desc: "Poison: nature damage every second for 30s. Cure poison." },
+          { name: "Wither", spell: 1288560, icon: "spell_druid_swarm", tags: ["dispel"], timing: "P2",
+            desc: "Disease: nature damage every second for 30s. Cure disease." },
+          { name: "Moonfire", spell: 1331079, icon: "spell_nature_starfall", tags: ["healer"], timing: "P2",
+            desc: "Hits 7 players and leaves a 12s arcane DoT that can't be dispelled. One of the most dangerous Phase 2 abilities — HoT and heal hard." },
+          { name: "Cyclone", spell: 1289916, icon: "ability_druid_cyclone", tags: ["important"], timing: "P2",
+            desc: "Short cast, then a cyclone travels out in front of him and back. Anyone hit is stunned for 6s with −75% healing taken. Dodge it both ways." },
+          { name: "Faerie Fire", spell: 1288561, icon: "spell_nature_faeriefire", tags: ["tank"], timing: "P2",
+            desc: "Undispellable armor and resistance reduction on the tank for 25s. Taunt swap every cast." },
+          { name: "Crystallize", spell: 1293889, icon: "spell_frost_ice-shards", tags: [], timing: "P2 (helper)",
+            desc: "Ala'ro freezes Minderel and his adds for 10s (+25% fire damage taken). Use it to recover and burn the boss." }
+        ],
+        roles: {
+          all: [
+            "Ranged and healers at the back (left and right for the Druid of the Talon spawns), melee and tanks in front.",
+            "Kill priority, both phases: Druid of the Claw → Druid of the Talon → Huntresses / Blackthorne Sentinel → boss.",
+            "Phase 1 Huntress order: Huntress Sylandris to 50% → swap to Huntress Aelandra during Lunar Rage → Huntress Aelandra to 50% → kill Huntress Sylandris → kill Huntress Aelandra.",
+            "Prismatic Affliction: everyone with a removal helps. Shamans drop Poison and Disease Cleansing Totems.",
+            "Near 20% in Phase 2, hard-CC and fear the adds (Polymorph, Psychic Scream) and burn the boss."
+          ],
+          tank: [
+            "One tank per Huntress, kept on their own sides; nudge them when they cast Lucent Beam.",
+            "Leave Lunar Rage range, then retake your Huntress the moment it ends.",
+            "Pick up each Blackthorne Sentinel as they spawn; hold and kite Druid of the Claw.",
+            "Phase 2: one tank on Minderel (swap on every Faerie Fire), one on adds. A third tank for Druid of the Talon helps early on.",
+            "Pre-spread and step out of Cyclone's path."
+          ],
+          heal: [
+            "Phase 1: split between the tanks and Ala'ro — Druids and Priests keep HoTs on Ala'ro, Paladins alternate. No dispels this phase.",
+            "Phase 2: assign healers to the boss tank and the add tank.",
+            "Blanket the 7 Moonfire targets with healing — it can't be dispelled.",
+            "Remove Bloom, Wither and Enfeeble quickly."
+          ],
+          dps: [
+            "Slow and stun every Druid of the Claw; melee must never pull aggro on one.",
+            "Ranged on the back sides to kill Druid of the Talon fast.",
+            "Dodge Lucent Beam (P1) and Cyclone, including on its way back (P2).",
+            "Help remove Prismatic Affliction debuffs if your class can."
+          ]
+        },
+        tips: [
+          "Druid of the Claw kills whoever it reaches — kite, slow and stun every one.",
+          "Leaving Prismatic Affliction to the healers alone loses players to the ticking damage.",
+          "Adds snowball the longer Phase 2 lasts; keep the kill order tight."
+        ],
+        loot: [],
+        source: "https://www.method.gg/wow-forever/raids/hyjal-summit/elder-minderel"
+      },
+      {
+        name: "Tracker Stillwind",
+        slug: "tracker-stillwind",
+        wing: "Bear wing – final boss",
+        difficulty: "4/5",
+        length: "3–4 min",
+        setup: "2 tanks · 5 healers · 13 DPS",
+        image: "https://www.method.gg/images/guides/raids/hyjal-summit/tracker-stillwind.png",
+        diagram: [
+          { src: "https://www.method.gg/images/uploads/guides/15122641-tracker-stillwind-phase-1.jpg", label: "Fire" },
+          { src: "https://www.method.gg/images/uploads/guides/15122658-tracker-stillwind-phase-2.jpg", label: "Frost" }
+        ],
+        summary: "A reflex-and-healing fight that alternates every ~45 seconds between a fire stance (Fiery Armaments) and a frost stance (Frosted Armaments), starting with fire. Fire means dodging Multi-Shot cones and staying out of the tank's cleave. Frost means avoiding Freezing Arrow traps and bracing against Howling Wind, which can blow players off the arena. Serrated Barb and Biting Chill keep healers busy throughout.",
+        abilities: [
+          { name: "Fiery Armaments", spell: 1294270, icon: "spell_shaman_unleashweapon_flame", tags: [], timing: "Fire · 45s",
+            desc: "Fire imbue for 45s; enables Burning Blade and Multi-Shot." },
+          { name: "Burning Blade", spell: 1294269, icon: "spell_fire_flametounge", tags: ["tank"], timing: "Fire",
+            desc: "Heavy fire damage on his attacks that also hits players in front of him. Keep melee off his front." },
+          { name: "Multi-Shot", spell: 1288961, icon: "inv_111_hunter_ability_doubleknock", tags: ["important"], timing: "Fire · every 10s",
+            desc: "4s cone toward a random player, hitting every second. Step out, then return." },
+          { name: "Frosted Armaments", spell: 1294274, icon: "spell_shaman_unleashweapon_frost", tags: [], timing: "Frost · 45s",
+            desc: "Frost imbue for 45s; enables Chilling Blade, Freezing Arrow and Howling Wind." },
+          { name: "Chilling Blade", spell: 1294273, icon: "spell_frost_frostbrand", tags: ["tank"], timing: "Frost",
+            desc: "Stacking frost DoT and slow on the tank. Handled by the Pierce Armor swaps." },
+          { name: "Pierce Armor", spell: 1288908, icon: "ability_warrior_riposte", tags: ["tank"], timing: "1 min, then 30s",
+            desc: "−75% armor on the tank for 15s. Swap whenever it lands — it can be dodged, parried, blocked or missed." },
+          { name: "Freezing Arrow", spell: 1288847, icon: "spell_frost_frostblast", tags: [], timing: "Frost",
+            desc: "Traps under 2 random players. Triggering one stuns and leaves an ice patch that slows by 35%." },
+          { name: "Howling Wind", spell: 1285990, icon: "spell_nature_cyclone", tags: ["important"], timing: "Frost · after Freezing Arrow",
+            desc: "5s gentle push, then a strong 2s push from a new direction. Pushed off the arena = dead. The bird on the edge shows where it comes from; ice patches resist it." },
+          { name: "Serrated Barb", spell: 1287976, icon: "ability_hunter_barbedshot", tags: ["healer"], timing: "Both · first ~8–15s",
+            desc: "4–6 players take a big hit plus a 15s physical bleed. The Luffa trinket removes it." },
+          { name: "Biting Chill", spell: 1289375, icon: "spell_frost_arcticwinds", tags: [], timing: "Whole fight",
+            desc: "Constant light frost damage to everyone and a 10% slow." }
+        ],
+        roles: {
+          all: [
+            "Fire stance: boss in the middle, raid in a close circle around him.",
+            "Frost stance: spread a little more, but stay near the centre for Howling Wind.",
+            "Howling Wind: pre-position on the side the bird appears, walk into the wind, and use ice patches if needed.",
+            "Avoid Freezing Arrow traps — except any the off-tank deliberately triggers."
+          ],
+          tank: [
+            "Fire: Burning Blade hits hard, and Serrated Barb can land on you too.",
+            "Frost: taunt swap on every Pierce Armor that connects.",
+            "Move the boss off freshly placed traps.",
+            "Off-tank can trigger 1–2 traps to create ice patches for the raid."
+          ],
+          heal: [
+            "Spot heal the tank after Burning Blade.",
+            "Keep all Serrated Barb targets up — a Multi-Shot on a player with Serrated Barb is often fatal.",
+            "Heal the steady Biting Chill damage.",
+            "Dodge Multi-Shot and traps yourself."
+          ],
+          dps: [
+            "Move out of Multi-Shot when it's aimed on or near you.",
+            "Melee: never stand in front of the boss, especially while dodging Multi-Shot.",
+            "Use the Luffa trinket on Serrated Barb if you have it (recoverable from Rix Xizzix in Booty Bay)."
+          ]
+        },
+        tips: [
+          "Multi-Shot on top of a Serrated Barb is the most common death.",
+          "Getting blown off the arena by Howling Wind is instant death — position before it starts.",
+          "Pierce Armor can miss; only swap when it actually lands."
+        ],
+        loot: [],
+        source: "https://www.method.gg/wow-forever/raids/hyjal-summit/tracker-stillwind"
+      },
+      {
+        name: "Council of Thorns",
+        slug: "council-of-thorns",
+        wing: "11th boss",
+        difficulty: "4/5",
+        length: "5–6 min",
+        setup: "4 tanks · 4–5 healers · 11–12 DPS",
+        image: "https://www.method.gg/images/guides/raids/hyjal-summit/council-of-thorns.png",
+        diagram: [
+          { src: "https://www.method.gg/images/uploads/guides/15122675-council-of-thorns-boss-guide-hyjal-summit-positioning-1.jpg", label: "Positioning 1" },
+          { src: "https://www.method.gg/images/uploads/guides/15122646-council-of-thorns-boss-guide-hyjal-summit-positioning-2.jpg", label: "Positioning 2" }
+        ],
+        summary: "A four-druid council with one shared health pool. Each member has a 20-yard aura that buffs the others or weakens the raid, so all four are tanked apart. Each also has one key mechanic: interrupt Mave Whisperwind's Tranquility, Tranquilizing Shot Baelin Ashleaf's Tiger's Fury, dispel Lady Starsong's Moonfire and Mass Insect Swarm, and handle Elder Sendariel's Treants, Hurricane and Barkskin. Heavy on assignments and coordination.",
+        abilities: [
+          { name: "Mave Whisperwind", npc: 250085, icon: "misc_icon", tags: ["interrupt"], timing: "Healer",
+            desc: "Aura: Lunar Guidance (+15% damage to nearby council members). Key ability: Tranquility (1.5s cast, ~10s in, then ~20s) — a big group heal that must always be interrupted. Also Rejuvenation and Sunfire." },
+          { name: "Baelin Ashleaf", npc: 250084, icon: "misc_icon", tags: ["tank"], timing: "Feral",
+            desc: "Aura: Savage Guidance (−5% damage taken for allies). Cat: Rake, Rip, and Tiger's Fury (+30% physical damage; remove with Tranquilizing Shot). Bear: Empowering Roar (stacking +10% damage to allies he can see) and Maul (~10k extra damage, about every 6s). Leaving Bear: stunned 10s and takes +25% damage." },
+          { name: "Lady Starsong", npc: 250083, icon: "misc_icon", tags: ["dispel"], timing: "Balance",
+            desc: "Aura: Astral Weakness (−75% arcane resistance, +25% arcane/nature damage taken). Mass Insect Swarm: poison on ~10 players (~45s). Moonfire on the tank: dispel, but it leaves an Arcane Weakness pool. Starsurge: ~3.9k hit on the tank (~22s)." },
+          { name: "Elder Sendariel", npc: 250082, icon: "misc_icon", tags: ["important"], timing: "Adds",
+            desc: "Aura: Emerald Influence (−15% healing received). Force of Nature summons Treants (15s, then 30–35s). Hurricane: 30s zone of heavy damage and a 50% slow. Barkskin: −75% damage taken for 30s on any ally, Treants included." }
+        ],
+        roles: {
+          all: [
+            "Four tanks, one per boss, each in an assigned spot so no aura overlaps.",
+            "Healers and ranged in the centre of the room; melee on Elder Sendariel.",
+            "Never attack anything with Barkskin up — switch to Treants, or another boss if there are none.",
+            "Stay out of Hurricane.",
+            "Alternative with a well-geared tank: stack Mave Whisperwind and Elder Sendariel on one tank and cleave, swapping off Elder Sendariel when he casts Barkskin."
+          ],
+          tank: [
+            "Mave Whisperwind: ideally a Protection Warrior, who can interrupt every Tranquility. Otherwise assign 1–2 interrupters.",
+            "Baelin Ashleaf: tank him behind a pillar so his Empowering Roar can't see the others; stay near full HP for every Maul.",
+            "Lady Starsong: step out of the Arcane Weakness pool after Moonfire is dispelled; expect heavy Starsurge hits.",
+            "Elder Sendariel: ideally a Protection Paladin (Consecration) to collect the Treants."
+          ],
+          heal: [
+            "Dedicated healers on the Baelin Ashleaf and Lady Starsong tanks.",
+            "Dispel Moonfire and Mass Insect Swarm instantly (Shamans, Druids and Paladins).",
+            "Keep out of Hurricane."
+          ],
+          dps: [
+            "Make sure every Tranquility is interrupted.",
+            "Assign a Hunter to Tranquilizing Shot every Tiger's Fury.",
+            "Burst Baelin Ashleaf during his 10s post-Bear stun (+25% damage taken).",
+            "Treants: either kill each wave as it spawns, or let 12–20 build up and AoE them together."
+          ]
+        },
+        tips: [
+          "One missed Tranquility can undo a lot of raid damage on the shared health pool.",
+          "Tanking the council members too close together stacks their auras.",
+          "Track Barkskin — damage into a Barkskinned target is mostly wasted."
+        ],
+        loot: [],
+        source: "https://www.method.gg/wow-forever/raids/hyjal-summit/council-of-thorns"
+      },
+      {
+        name: "Nythus the Dreambound",
+        slug: "nythus-the-dreambound",
+        wing: "12th boss",
+        difficulty: "3/5",
+        length: "4–5 min",
+        setup: "2 tanks · 4–5 healers · 14 DPS",
+        image: "https://www.method.gg/images/guides/raids/hyjal-summit/nythus-the-dreambound.png",
+        diagram: ["https://www.method.gg/images/uploads/guides/15122668-nythus-the-dreambound-boss-guide-hyjal-summit-positioning.jpg"],
+        summary: "Not mechanically hard and on fairly predictable timers. The main job is breaking players out of Crushing Brambles before they die, while two ranged players bait Emerald Lightning away from the group. When his mana fills, Unstable Dream gives the raid a big haste and mana boost, then Nythus is stunned and vulnerable. The fight ends at 10%. Method notes some mechanics currently look bugged (Unstable Dream may only happen once).",
+        abilities: [
+          { name: "Breath of Decay", spell: 1315237, icon: "spell_deathknight_necroticplague", tags: ["tank"], timing: "~18–20s",
+            desc: "40-yard frontal: nature damage plus a stacking +60% nature damage taken. Taunt swap every 1–2 stacks." },
+          { name: "Emerald Lightning", spell: 1270262, icon: "ability_deathwing_grasping_tendrilsgreen", tags: [], timing: "Periodic",
+            desc: "Targets the player furthest from Nythus and chains to anyone within 12 yards (up to 20 targets). Baited by two ranged in the middle." },
+          { name: "Crushing Brambles", spell: 1271000, icon: "spell_nature_stranglevines", tags: ["important"], timing: "~30s, recurring",
+            desc: "Roots 5 players (tank included) with heavy nature damage. Anyone still rooted when it ends dies. Kill the roots; stuns reset its timer, and rooted players can hit their own." },
+          { name: "Rootbound Agony", spell: 1270260, icon: "inv_misc_root_02", tags: ["healer"], timing: "Whole fight",
+            desc: "~250 nature damage to everyone every 2s. Heal through." },
+          { name: "Unstable Dream", spell: 1270810, icon: "misc_icon", tags: [], timing: "At full mana",
+            desc: "30s of +15% haste and +1000% mana regen for the raid. Afterwards Nythus is stunned and takes double damage for 10s (Dreamless Waking) — but Crushing Brambles comes out first." }
+        ],
+        roles: {
+          all: [
+            "Main tank faces Nythus toward the far left; everyone else stacks on the far right.",
+            "Two dedicated ranged stand in the middle and alternate baiting Emerald Lightning by stepping forward and back.",
+            "If a lightning baiter is rooted, don't crowd in to free them — ranged break them out, or the other baiter steps further back.",
+            "After Unstable Dream: kill Crushing Brambles first, or keep the rooted players alive through the 10s vulnerability window and free them afterwards."
+          ],
+          tank: [
+            "Swap every 1–2 Breath of Decay stacks.",
+            "Off-tank waits with the raid on the right.",
+            "Attack your own Crushing Brambles if you get rooted."
+          ],
+          heal: [
+            "Look after the middle ranged taking Emerald Lightning.",
+            "Keep Crushing Brambles targets alive.",
+            "Heal through Rootbound Agony; cast freely during Unstable Dream."
+          ],
+          dps: [
+            "Switch to Crushing Brambles immediately; use stuns to reset the timer if it's close.",
+            "The right-side stack can AoE down Crushing Brambles cast in that area.",
+            "Save cooldowns for the vulnerable window after Unstable Dream."
+          ]
+        },
+        tips: [
+          "Crushing Brambles is the only real killer — every root must be broken before its cast ends.",
+          "Players standing near the lightning baiters turn Emerald Lightning into raid-wide chain damage."
+        ],
+        loot: [],
+        source: "https://www.method.gg/wow-forever/raids/hyjal-summit/nythus-the-dreambound"
+      },
+      {
+        name: "The Wild King",
+        slug: "the-wild-king",
+        wing: "Final boss (13th)",
+        difficulty: "4/5",
+        length: "4–5 min",
+        setup: "2 tanks · 4–5 healers · 14 DPS",
+        image: "https://www.method.gg/images/guides/raids/hyjal-summit/the-wild-king.png",
+        diagram: [
+          { src: "https://www.method.gg/images/uploads/guides/16122699-the-wild-king-boss-guide-hyjal-summit-spider-form-positioning.jpg", label: "Spider" },
+          { src: "https://www.method.gg/images/uploads/guides/16122630-the-wild-king-boss-guide-hyjal-summit-dread-raven-form-positioning.jpg", label: "Dread Raven" },
+          { src: "https://www.method.gg/images/uploads/guides/1612264-the-wild-king-boss-guide-hyjal-summit-thunder-lizard-form-positioning.jpg", label: "Thunder Lizard" },
+          { src: "https://www.method.gg/images/uploads/guides/16122687-the-wild-king-boss-guide-hyjal-summit-wild-form-positioning.jpg", label: "Wild Form" }
+        ],
+        summary: "Valdrus Blackthorne, the final boss of Hyjal Summit, and a coordination-heavy fight in two phases. Phase 1: every 30 seconds he shifts into a random animal form (Spider, Dread Raven or Thunder Lizard), never the same one twice, with a brief human form and a Cosmic Wrath in between. Dreamfall starts at 85% and Convoke the Spirits at 65%, and both last the rest of the fight. At 45% he casts Wild Form (a 15s cast) for Phase 2, combining most of his animal abilities and adding Assimilation pools that heal him.",
+        abilities: [
+          { name: "Cosmic Wrath", spell: 1270178, icon: "spell_nature_lightning", tags: ["tank"], timing: "Human form",
+            desc: "2s uninterruptible cast for ~3.7–4.2k nature damage on the tank. Used on the pull and between each form." },
+          { name: "Spider Form", spell: 1268815, icon: "inv_minespider2_wetlands", tags: ["dispel"], timing: "P1 · 30s",
+            desc: "Malignancy: poison on 5 players (nature damage every 3s for 30s) — Paladins, Druids and Shamans cleanse it. Silken Tomb: 5 players cocooned in webs that must be destroyed." },
+          { name: "Dread Raven Form", spell: 1268774, icon: "spell_nature_ravenform", tags: ["tank", "dispel"], timing: "P1 · 30s",
+            desc: "Dire Laceration on the tank (taunt swap each one) and Dreadful Screech (5 players feared)." },
+          { name: "Thunder Lizard Form", spell: 1268826, icon: "inv_minespider2_wetlands", tags: ["important"], timing: "P1 · 30s",
+            desc: "Chain Lightning on the tank that jumps to up to 15 nearby players (3.3–4.4k each), and Savage Slam: a charge to a player, then a 4s stun around him after a 2.7s cast. Spread out and move away after the charge." },
+          { name: "Dire Laceration", spell: 1269603, icon: "ability_ironmaidens_corruptedblood", tags: ["tank"], timing: "Dread Raven · P2",
+            desc: "Bleed on the tank (1250 every 2s) and −50% healing received. Taunt swap every cast." },
+          { name: "Dreadful Screech", spell: 1269585, icon: "spell_nzinsanity_fearofdeath", tags: ["dispel"], timing: "Dread Raven · once in P2",
+            desc: "Fears 5 players for 10s (magic). Dispel it; Tremor Totem helps." },
+          { name: "Dreamfall", spell: 1269185, icon: "spell_druid_sunfall", tags: ["healer"], timing: "85% → end",
+            desc: "Constant raid-wide nature damage every 2s for the rest of the fight." },
+          { name: "Convoke the Spirits", spell: 1269047, icon: "spell_nature_wispsplode", tags: ["important"], timing: "65% → end · every 8s",
+            desc: "Wild Spirits spawn from the floor runes, fixate a random player and explode on reaching them, hitting the target and nearby players hard. Kite and kill them." },
+          { name: "Wild Form", spell: 1269150, icon: "achievement_dungeon_unboundabomination", tags: ["important"], timing: "45% (15s cast)",
+            desc: "Starts Phase 2. Keeps Dire Laceration, Chain Lightning, Malignancy, Dreamfall and Convoke the Spirits; Dreadful Screech only once at the start. No Silken Tomb or Savage Slam." },
+          { name: "Assimilation", spell: 1269532, icon: "spell_fire_moltenbloodgreen", tags: [], timing: "P2",
+            desc: "Green pools that deal ~1.7k nature damage every 2s to players inside and heal the boss by the same amount. Stay out." }
+        ],
+        roles: {
+          all: [
+            "Boss in the middle of the room the whole fight; ranged positioning changes with each form.",
+            "Spider and Dread Raven: loosely stack behind the boss so dispels and web breaks are quick.",
+            "Thunder Lizard and Phase 2: spread out — melee at max range behind him, ranged and healers well away from the tank; reposition after every Savage Slam.",
+            "Wild Spirits: ranged kill them first; anyone fixated kites theirs through the boss so melee can cleave it.",
+            "Phase 2: avoid the green Assimilation pools while kiting Wild Spirits."
+          ],
+          tank: [
+            "Drag him to the centre before his first form change.",
+            "Taunt swap on every Dire Laceration.",
+            "Thunder Lizard: hold him at max range from the group so Chain Lightning can't spread; reposition after Savage Slam.",
+            "Phase 2: off-tank stays with the melee and only moves in to taunt when no Chain Lightning is being cast. A Shaman's Grounding Totem in the tank's party can absorb it."
+          ],
+          heal: [
+            "Dispel the 5 Dreadful Screech targets (magic) and cleanse the 5 Malignancy targets (poison).",
+            "Heal through Dreamfall from 85% to the end.",
+            "Move away from him when he casts Savage Slam.",
+            "Kite your Wild Spirit through the boss if it fixates you."
+          ],
+          dps: [
+            "Destroy Silken Tombs quickly in Spider Form.",
+            "Help with dispels and cleanses if your class can.",
+            "Ranged prioritise Wild Spirits; melee kill them as they pass the boss — don't break Thunder Lizard positioning to chase them."
+          ]
+        },
+        tips: [
+          "Chain Lightning jumps between anyone nearby — stacking near the tank in Thunder Lizard Form or Phase 2 is dangerous.",
+          "A late taunt for Dire Laceration in Phase 2 can drag Chain Lightning into the melee.",
+          "Standing in Assimilation heals the boss as well as hurting you."
+        ],
+        loot: [],
+        source: "https://www.method.gg/wow-forever/raids/hyjal-summit/the-wild-king"
+      }
+    ]
+  },
+  {
+    name: "Onyxia's Lair",
+    avatar: "https://www.method.gg/images/guides/raids/onyxia-avatar.png",
+    note: "1 boss · 40 players",
+    bosses: [
+      {
+        name: "Onyxia",
+        slug: "onyxia",
+        wing: "Single-boss raid · 40 players",
+        difficulty: "2/5",
+        length: "5–8 min",
+        setup: "2–4 tanks · 6–8 healers · 30 DPS",
+        image: "https://www.method.gg/images/guides/raids/onyxias-lair/onyxia.png",
+        diagram: [
+          { src: "https://www.method.gg/images/uploads/guides/10122674-phase-1-positioning-onyxia.jpg", label: "Phase 1" },
+          { src: "https://www.method.gg/images/uploads/guides/1012263-onyxia-phase-2-breath-vertical.jpg", label: "Breath: vertical" },
+          { src: "https://www.method.gg/images/uploads/guides/10122626-onyxia-phase-2-breath-diagonal-east.jpg", label: "Breath: diagonal east" },
+          { src: "https://www.method.gg/images/uploads/guides/1012264-onyxia-phase-2-breath-diagonal.jpg", label: "Breath: diagonal west" },
+          { src: "https://www.method.gg/images/uploads/guides/10122662-onyxia-phase-2-breath-horizontal.jpg", label: "Breath: horizontal" }
+        ],
+        summary: "The classic three-phase dragon fight, tested on positioning, threat and main tank healing. Phase 1 (ground, to ~65%): everyone on her sides, away from her front and tail. Phase 2 (air, to ~40%): whelp waves from both sides, Fireballs that wipe threat, and the deadly Breath. Phase 3 (ground): the tank regains her fast, and the raid handles Bellowing Roar fears and lava cracks.",
+        abilities: [
+          { name: "Flame Breath", spell: 18435, icon: "spell_fire_fire", tags: ["tank"], timing: "P1 & P3",
+            desc: "Frontal fire cone. Only the main tank stands in front; expect heavy tank damage." },
+          { name: "Cleave", spell: 19983, icon: "ability_warrior_cleave", tags: ["tank"], timing: "P1 & P3",
+            desc: "Hits the tank and anyone near them in front. Melee attack from her sides only." },
+          { name: "Tail Sweep", spell: 15847, icon: "inv_misc_monsterscales_05", tags: [], timing: "P1 & P3",
+            desc: "Heavy damage and a knockback behind her — it can throw players into the whelp eggs. Never stand behind her." },
+          { name: "Wing Buffet", spell: 18500, icon: "inv_misc_monsterscales_14", tags: ["tank"], timing: "P1 & P3",
+            desc: "Frontal damage and knockback. The tank keeps their back to the wall." },
+          { name: "Knock Away", spell: 19633, icon: "inv_gauntlets_05", tags: ["tank"], timing: "P1 & P3",
+            desc: "Knocks the tank back and removes 25% of their threat. Keep another tank second on threat so she doesn't turn on the raid." },
+          { name: "Fireball", spell: 18392, icon: "spell_fire_flamebolt", tags: [], timing: "P2",
+            desc: "Hits the highest-threat player plus anyone nearby, and wipes that player's threat. Spread 8–10 yards." },
+          { name: "Breath", spell: 17086, icon: "spell_fire_fire", tags: ["important"], timing: "P2",
+            desc: "Deep Breath: a line of massive fire damage across the room. On the warning, find Onyxia and get well clear of the path; don't cross lingering fire." },
+          { name: "Bellowing Roar", spell: 22686, icon: "spell_shadow_charm", tags: ["important"], timing: "P3",
+            desc: "Fears the whole raid. Counter with a Fear Ward rotation on the main tank, Tremor Totems, Berserker Rage, and Divine Shield for Holy Paladins." }
+        ],
+        roles: {
+          all: [
+            "Before the pull: assign the main tank, whelp tanks and two whelp groups, Phase 1/3 positions, and the Fear Ward and Tremor Totem rotation.",
+            "Phase 1: tank at the north wall. Ranged and healers off her left side; melee between her front and back feet.",
+            "Let tanks build threat at the start of Phase 1, on the first whelp wave, and again at the start of Phase 3.",
+            "Phase 2: when Breath is cast, move far out of its path — further than you think. Stay spread for Fireball.",
+            "Phase 3: avoid the floor cracks — lava erupts from them."
+          ],
+          tank: [
+            "Main tank drags her north with their back to the wall.",
+            "Keep a second tank second on threat for Knock Away.",
+            "Phase 2: 1–2 tanks on each side of the room to collect whelps, then build threat on Onyxia — but don't be top threat, or Fireball wipes it.",
+            "Phase 3: reposition her quickly, facing the north wall; if a fear lands, recover fast."
+          ],
+          heal: [
+            "Main tank healing is heavy at the start of Phases 1 and 3 while everyone gets into position.",
+            "Phase 2: spread around the room to reach Fireball targets; don't pre-heal tanks early and pull whelps.",
+            "Priests run the Fear Ward rotation on the main tank in Phase 3.",
+            "Watch for raid damage from the lava eruptions."
+          ],
+          dps: [
+            "Hold damage until tanks have threat at the start of each ground phase.",
+            "Phase 2: ranged focus Onyxia; melee and tanks handle whelps (everyone helps with the first wave).",
+            "Put Onyxia on focus to see who her Fireball is targeting and move away from them.",
+            "If you're above the tank on threat at Phase 3, run to the tank — losing a few DPS beats a raid-wide Breath.",
+            "Shadow Priests help with Fear Ward; Elemental Shamans drop Tremor Totem."
+          ]
+        },
+        tips: [
+          "Breath is the classic wipe — nobody should be greedy with casts when it starts.",
+          "Fireball wipes its target's threat; a tank at the top of the meter going into Phase 3 loses everything.",
+          "A feared main tank in Phase 3 can turn Onyxia's Cleave or Flame Breath onto the raid."
+        ],
+        loot: [],
+        source: "https://www.method.gg/wow-forever/raids/onyxias-lair/onyxia"
+      }
+    ]
+  },
+  {
+    name: "The Barrow Deeps",
+    avatar: "https://www.method.gg/images/guides/raids/the-barrow-deeps-avatar.png",
+    note: "9 bosses · 10 players",
+    bosses: [
+      {
+        name: "Chillhowl",
+        slug: "chillhowl",
+        wing: "Opening boss",
+        difficulty: "1/5",
+        length: "3–5 min",
+        setup: "2 tanks · 2 healers · 6 DPS",
+        image: "https://www.method.gg/images/guides/raids/the-barrow-deeps/chillhowl.png",
+        diagram: ["https://www.method.gg/images/uploads/guides/10122617-chillhowl-raid-positioning-furious-smash-pull-in.jpg"],
+        summary: "A simple one-phase fight that hits hard — effectively a race. You need to kill him before the tanks' Bitter Cold stacks get too high or the room fills with Furious Smash puddles. Stay spread 5+ yards, and be 20+ yards away when the Frigid Squall pull-in ends.",
+        abilities: [
+          { name: "Rime Slam", spell: 1302623, icon: "spell_frost_iceclaw", tags: ["tank"], timing: "Repeated",
+            desc: "Heavy hit on the tank that adds a permanent stack of Bitter Cold (+2% Rime Slam damage taken). Keep both tanks' stacks roughly even." },
+          { name: "Snowlder Toss", spell: 1302770, icon: "inv_ammo_snowball", tags: [], timing: "Repeated",
+            desc: "Giant snowball at a targeted player: high damage and a knockback within 5 yards of where it lands. When the cast ends, move away from your spot." },
+          { name: "Stalagmite Upheaval", spell: 1305105, icon: "spell_frost_iceshard", tags: [], timing: "Repeated",
+            desc: "Two stalagmites travel underground to random players and erupt for high damage within 5 yards. Stay spread and topped up." },
+          { name: "Blizzard", spell: 1311628, icon: "spell_frost_icestorm", tags: ["healer"], timing: "With Frigid Squall",
+            desc: "~35-yard damage-over-time zone around the boss. Heal through it; ranged can step out but lose range on the boss." },
+          { name: "Frigid Squall", spell: 1302882, icon: "spell_shadow_soulleech_2", tags: [], timing: "Then Furious Smash",
+            desc: "10s pull toward the boss for everyone within ~35 yards. Run away so you're 20+ yards out when it ends." },
+          { name: "Furious Smash", spell: 1304936, icon: "ability_deathknight_pillaroffrost", tags: ["important"], timing: "After Frigid Squall",
+            desc: "Massive damage within 20 yards, leaving a damaging ice puddle. Hard to survive — be out of range." }
+        ],
+        roles: {
+          all: [
+            "Everyone stays spread 5+ yards at all times (Snowlder Toss, Stalagmite Upheaval).",
+            "Frigid Squall + Blizzard: keep damaging, but finish the channel 20+ yards from the boss.",
+            "Tank him near the room's edge so Furious Smash puddles don't eat the centre ranged need."
+          ],
+          tank: [
+            "Move the boss after each Furious Smash.",
+            "Save defensives for Rime Slam at high Bitter Cold stacks; taunt swap when the other tank is in danger."
+          ],
+          heal: [
+            "Spot heal the tank after every Rime Slam.",
+            "Keep everyone topped — a low player can die to Stalagmite Upheaval.",
+            "Use the Frigid Squall + Blizzard window for AoE healing, then top everyone up."
+          ],
+          dps: [
+            "Snowlder Toss on you: move 5+ yards before it lands.",
+            "If Blizzard healing gets tight, ranged can step out of it (at the cost of uptime)."
+          ]
+        },
+        tips: [
+          "It's a race: Bitter Cold stacks and Furious Smash puddles both build up over time.",
+          "Still being within 20 yards when Frigid Squall ends is the big damage spike."
+        ],
+        loot: [],
+        source: "https://www.method.gg/wow-forever/raids/the-barrow-deeps/chillhowl"
+      },
+      {
+        name: "Elder Tangleclaw",
+        slug: "elder-tangleclaw",
+        wing: "One of the first five bosses",
+        difficulty: "3/5",
+        length: "4–6 min",
+        setup: "1–2 tanks · 2 healers · 6–7 DPS",
+        image: "https://www.method.gg/images/guides/raids/the-barrow-deeps/elder-tangleclaw.png",
+        diagram: ["https://www.method.gg/images/uploads/guides/10122673-elder-tangleclaw-raidplan.jpg"],
+        summary: "A target-priority fight against random totem pairs, testing tanks and healers. Follow the kill order and it largely solves itself. The spike comes at 30%, when Totemic Resurgence puts out all four totems at once — have cooldowns ready. One tank is recommended so there's an extra DPS for the totems.",
+        abilities: [
+          { name: "Summon Totem", spell: 1298801, icon: "trade_engineering", tags: ["important"], timing: "Periodic",
+            desc: "Two random totems. Earth: Raging Rumbler adds. Fire: Flame Nova pulses with stacking +20% damage (Kindling Flame). Water: Crushing Waters on a player. Wind: stacking attack speed for the boss (Furious Assault)." },
+          { name: "Crushing Waters", spell: 1301177, icon: "inv_elemental_primal_water", tags: ["important"], timing: "Water Totem",
+            desc: "Traps a player in a bubble that deals damage over time until the bubble is killed." },
+          { name: "Furious Assault", spell: 1299004, icon: "ability_skyreach_four_wind", tags: ["tank"], timing: "Wind Totem",
+            desc: "Each melee hit gives the boss a stacking +10% attack speed while the Wind Totem lives." },
+          { name: "Chain Lightning", spell: 1302131, icon: "spell_nature_chainlightning", tags: [], timing: "Periodic",
+            desc: "Bounces up to 5 times between nearby players. Stay spread ~5 yards." },
+          { name: "Totemic Resurgence", spell: 1302496, icon: "ability_shaman_totemrelocation", tags: ["important"], timing: "30%",
+            desc: "Places all four totems at once; any already up are healed to full instead. After this he goes back to two totems per cast." }
+        ],
+        roles: {
+          all: [
+            "Spread ~5 yards for Chain Lightning.",
+            "Kill order: Crushing Waters (melee or healer inside) → Fire Totem → Wind Totem → Crushing Waters (ranged inside) → Water Totem → Earth Totem → boss.",
+            "Totems only take single-target damage — switch to them as soon as they appear.",
+            "Hold cooldowns for Totemic Resurgence at 30%."
+          ],
+          tank: [
+            "Use defensives at high Furious Assault stacks.",
+            "Pick up the Raging Rumblers from Earth Totems.",
+            "Save your biggest cooldowns for 30%."
+          ],
+          heal: [
+            "Keep the raid topped while a Fire Totem is up.",
+            "Spot heal the tank during Wind Totems.",
+            "If the other healer is stuck in Crushing Waters, consider cooldowns."
+          ],
+          dps: [
+            "Follow the kill order strictly.",
+            "Ranged only make a ranged player's Crushing Waters top priority if the trapped player is a healer."
+          ]
+        },
+        tips: [
+          "A long-lived Fire Totem keeps stacking Flame Nova damage.",
+          "Totemic Resurgence at 30% is the hardest moment of the fight."
+        ],
+        loot: [],
+        source: "https://www.method.gg/wow-forever/raids/the-barrow-deeps/elder-tangleclaw"
+      },
+      {
+        name: "Khalith the Dreadspinner",
+        slug: "khalith-the-dreadspinner",
+        wing: "One of the first five bosses",
+        difficulty: "2/5",
+        length: "3–5 min",
+        setup: "1 tank · 2 healers · 7 DPS",
+        image: "https://www.method.gg/images/guides/raids/the-barrow-deeps/khalith-the-dreadspinner.png",
+        diagram: ["https://www.method.gg/images/uploads/guides/11122682-khalith-fixate-mechanic.jpg"],
+        summary: "A two-spider cleave fight: Khalith the Dreadspinner chases fixated players while the tank holds Broodweaver Arrax. Each spider gets a big buff when the other dies, so kill them together. Keep Khalith permanently slowed and kited close to Arrax so both can be cleaved. Bring poison dispels for Ruinous Blight.",
+        abilities: [
+          { name: "Fixate", spell: 1308207, icon: "ability_fixated_state_red", tags: ["important"], timing: "Constant · 20s",
+            desc: "Khalith chases a random player for 20s. The next Fixate follows only 1s after one ends." },
+          { name: "Coiled Gallows", spell: 1308194, icon: "inv_misc_web_01", tags: [], timing: "If caught",
+            desc: "If Khalith reaches her Fixate target, she cocoons them. Break the cocoon to free them." },
+          { name: "Enrage", spell: 1311115, icon: "spell_shadow_unholyfrenzy", tags: [], timing: "If Arrax dies",
+            desc: "Khalith gains +500% attack speed and bonus damage." },
+          { name: "Dreadful Pierce", spell: 1292327, icon: "inv_minespider2_blood", tags: ["tank"], timing: "Arrax",
+            desc: "Arrax hits the tank for massive damage. Use defensives and consumables." },
+          { name: "Ruinous Blight", spell: 1292328, icon: "inv_ability_poison_orb", tags: ["dispel"], timing: "Arrax",
+            desc: "Instant raid-wide hit plus a poison DoT on everyone. Cure the poison, lowest-health and squishiest players first." },
+          { name: "Berserk", spell: 26662, icon: "spell_shadow_unholyfrenzy", tags: ["important"], timing: "If Khalith dies",
+            desc: "Arrax gains +150% attack speed and a large damage boost." }
+        ],
+        roles: {
+          all: [
+            "Kill both spiders at the same time (or Arrax first) to avoid Enrage and Berserk.",
+            "Fixate on you: kite Khalith in circles around Arrax so both stay in cleave range.",
+            "Keep Khalith slowed at all times (Hamstring, Crippling Poison, Frostbolt…). Assign a slower before the pull, with backups if they get fixated.",
+            "Don't stand next to Khalith when Fixate ends — the next one starts almost instantly.",
+            "Break cocooned players out of Coiled Gallows immediately."
+          ],
+          tank: [
+            "Hold Broodweaver Arrax the whole fight.",
+            "Defensives and consumables for Dreadful Pierce."
+          ],
+          heal: [
+            "Spot heal the tank after Dreadful Pierce — Ruinous Blight can follow straight after. Consider externals.",
+            "Keep the raid topped; Ruinous Blight damage is high.",
+            "Paladins, Druids and Shamans cure the poison."
+          ],
+          dps: [
+            "Balance damage so both spiders die together.",
+            "Destroy Coiled Gallows webs as top priority."
+          ]
+        },
+        tips: [
+          "Killing one spider early buffs the other heavily.",
+          "Dreadful Pierce followed by Ruinous Blight is the tank-death window."
+        ],
+        loot: [],
+        source: "https://www.method.gg/wow-forever/raids/the-barrow-deeps/khalith-the-dreadspinner"
+      },
+      {
+        name: "Well of Sorrow",
+        slug: "well-of-sorrow",
+        wing: "One of the first five bosses",
+        difficulty: "3/5",
+        length: "3–5 min",
+        setup: "1–2 tanks · 2 healers · 6–7 DPS",
+        image: "https://www.method.gg/images/guides/raids/the-barrow-deeps/well-of-sorrow.png",
+        diagram: ["https://www.method.gg/images/uploads/guides/11122658-well-of-sorrow-positioning-barrow-deeps.jpg"],
+        summary: "Mechanically simple but a hard DPS race against an enrage that's almost always a wipe (Method gives it as 4 minutes in one place and 5 in another). Power Overwhelming lets affected players cast for free with stacking haste, but they pulse growing damage around themselves. The trick is holding stacks as long as you can survive, then clearing them in the puddles left by dead Corrupted Tears. Consider dropping a tank for a seventh DPS.",
+        abilities: [
+          { name: "Power Overwhelming", spell: 1311134, icon: "inv_artifact_powerofthedarkside", tags: ["important"], timing: "Repeated · 3 players",
+            desc: "Stacking debuff: free spells and +3% haste per stack, but a growing DoT that also pulses to anyone within 8 yards. Clear it by stepping into a Corrupted Tear puddle." },
+          { name: "Summon Tears", spell: 1293400, icon: "inv_maldraxxusslime_green", tags: ["tank"], timing: "Between Power Overwhelming",
+            desc: "Three elite Corrupted Tears that melee. Each leaves a green puddle on death that clears one player's Power Overwhelming." },
+          { name: "Merciless Flood", spell: 1293569, icon: "shaman_pvp_ripplingwaters", tags: ["healer"], timing: "Periodic",
+            desc: "High raid-wide frost damage that can kill low players. Top everyone up beforehand; Frost Resistance helps." },
+          { name: "Hydraulic Press", spell: 1293599, icon: "shaman_pvp_ripplingwaters", tags: ["tank"], timing: "Instant",
+            desc: "High frost damage to the tank. Frost Resistance helps, and a Health Potion if it lines up badly." },
+          { name: "Violent Swell", spell: 1293604, icon: "ability_shawaterelemental_split", tags: ["important"], timing: "If no one is in melee",
+            desc: "Constant heavy raid damage if nobody is in melee range. Keep at least the tank in melee at all times." }
+        ],
+        roles: {
+          all: [
+            "Spread 8+ yards so Power Overwhelming pulses don't hit others.",
+            "Ride Power Overwhelming stacks for maximum damage; clear them in a green puddle once the damage (or the healers) can't keep up.",
+            "Cleave the Corrupted Tears on the boss, but spread their deaths so the puddles don't overlap."
+          ],
+          tank: [
+            "Pick up the Corrupted Tears quickly so they don't hit healers.",
+            "Adds plus Hydraulic Press can spike you — consumables and cooldowns help.",
+            "Always stay in melee range to prevent Violent Swell."
+          ],
+          heal: [
+            "Top the raid before every Merciless Flood.",
+            "Spot heal the tank after Hydraulic Press, especially while Tears are up.",
+            "Tell players when to clear their Power Overwhelming stacks."
+          ],
+          dps: [
+            "Push as much damage as possible with Power Overwhelming up.",
+            "Low on health before Merciless Flood? Use a defensive or a potion."
+          ]
+        },
+        tips: [
+          "The enrage is the real fight — this is a numbers check.",
+          "Clearing Power Overwhelming too early throws away the damage you need."
+        ],
+        loot: [],
+        source: "https://www.method.gg/wow-forever/raids/the-barrow-deeps/well-of-sorrow"
+      },
+      {
+        name: "Amethrax",
+        slug: "amethrax",
+        wing: "One of the first five bosses",
+        difficulty: "2/5",
+        length: "3–5 min",
+        setup: "2 tanks · 2 healers · 6 DPS",
+        image: "https://www.method.gg/images/guides/raids/the-barrow-deeps/amethrax.png",
+        diagram: ["https://www.method.gg/images/uploads/guides/11122610-amethrax-raidplan.jpg"],
+        summary: "A single-phase tank fight on a fixed loop: 2× Geode Pulse → Amethyst Attunement → 3× Crystal Breaker → Amethyst Expulsion → repeat. Each Attunement and Expulsion drops an Unstable Amethyst the raid must move away from, rotating clockwise around the room. Running out of space is the soft enrage. Keeping the tanks alive through Crystal Breaker is the real challenge.",
+        abilities: [
+          { name: "Crystal Breaker", spell: 1322304, icon: "inv_weapon_hand_08", tags: ["tank", "important"], timing: "3× per cycle",
+            desc: "Huge frontal hit with a knockback and a threat reset; adds Jagged Wounds (+50% Crystal Breaker damage taken for 15s). Swap after every cast — one tank takes casts 1 and 3." },
+          { name: "Geode Pulse", spell: 1305867, icon: "inv_datacrystal07", tags: ["healer"], timing: "2× per cycle",
+            desc: "Raid-wide arcane damage plus a short DoT. There's time to top up between the two." },
+          { name: "Amethyst Attunement", spell: 1304518, icon: "inv_jewelcrafting_nightseye_02", tags: [], timing: "After Geode Pulse",
+            desc: "Pulls in the small crystals around the room to form an Unstable Amethyst." },
+          { name: "Amethyst Expulsion", spell: 1305127, icon: "inv_ore_eternium", tags: [], timing: "After Crystal Breaker",
+            desc: "Blasts small crystals out across the room, forming an Unstable Amethyst." },
+          { name: "Unstable Amethyst", spell: 1306262, icon: "inv_ability_spellslingermage_splinterspurple", tags: ["important"], timing: "Each cycle",
+            desc: "Heavy ticking damage to everyone nearby. Move the boss and raid away (clockwise) as soon as it forms." }
+        ],
+        roles: {
+          all: [
+            "Cycle: 2× Geode Pulse → Amethyst Attunement → 3× Crystal Breaker → Amethyst Expulsion → repeat.",
+            "Everyone except the active tank stays behind the boss.",
+            "After each Unstable Amethyst, the whole group shifts clockwise around the room."
+          ],
+          tank: [
+            "Tank at the room's edge with your back to the wall (Crystal Breaker knockback).",
+            "Swap after every Crystal Breaker — the other tank taunts instantly because of the threat reset.",
+            "Use defensives, especially on the third Crystal Breaker with Jagged Wounds stacked.",
+            "Lead the move away from each Unstable Amethyst."
+          ],
+          heal: [
+            "Spot heal the active tank after each Crystal Breaker.",
+            "Top the raid before and after Geode Pulse; use the gap between the two."
+          ],
+          dps: [
+            "Stay behind the boss and move with the raid — nothing else to handle."
+          ]
+        },
+        tips: [
+          "The third Crystal Breaker on a Jagged Wounds tank is the most likely death.",
+          "Too many Unstable Amethysts around the edge means fighting inside their damage — kill him first."
+        ],
+        loot: [],
+        source: "https://www.method.gg/wow-forever/raids/the-barrow-deeps/amethrax"
+      },
+      {
+        name: "Del'lynar Songwood",
+        slug: "dellynar-songwood",
+        wing: "6th or 7th boss",
+        difficulty: "2/5",
+        length: "3–5 min",
+        setup: "2 tanks · 2 healers · 6 DPS",
+        image: "https://www.method.gg/images/guides/raids/the-barrow-deeps/dellynar-songwood.png",
+        diagram: ["https://www.method.gg/images/uploads/guides/16122633-dellynar-songwood-raidplan.jpg"],
+        summary: "A simple movement fight, as long as every mechanic is handled. Split the raid into two equal groups (a tank, a healer and three DPS each) that take turns soaking Arcane Orb. The whole raid runs to the far wall for Inexorable Advance and keeps away from his Arcane Images. At 10% he stops time and teleports away, ending the fight.",
+        abilities: [
+          { name: "Arcane Orb", spell: 1297881, icon: "spell_mage_arcaneorb", tags: ["important"], timing: "Repeated",
+            desc: "Flies at the active tank and hits the whole raid on arrival. Each player it passes through (up to 3) reduces the damage, but gains Arcane Vulnerability (+500% Arcane Orb damage for 30s)." },
+          { name: "Arcane Cascade", spell: 1295641, icon: "spell_shadow_teleport", tags: [], timing: "Every ~24s",
+            desc: "Four Arcane Images (summoned on pull) channel pulsing AoE for 24s, then each dashes to a random player and starts again. Stay away from them." },
+          { name: "Inexorable Advance", spell: 1297898, icon: "ability_mage_massinvisibility", tags: ["important"], timing: "After every 2 Arcane Orbs",
+            desc: "Boss and images teleport to one wall and sweep about three-quarters of the way across, leaving damaging puddles. Run to the opposite wall." },
+          { name: "Runic Tempest", spell: 1295659, icon: "spell_mage_nethertempest", tags: ["healer"], timing: "Random player",
+            desc: "12s of heavy damage to the target and anyone within 5 yards. Move out, use a defensive; healers consider cooldowns." },
+          { name: "Time Stop", spell: 1297966, icon: "spell_mage_altertime_active", tags: [], timing: "10%",
+            desc: "Stuns everyone for 12s, then he teleports away — the fight is over." }
+        ],
+        roles: {
+          all: [
+            "Before the pull: two equal groups (1 tank, 1 healer, 3 DPS); optionally mark the centre of each wall to make calls easier.",
+            "Keep the boss near the centre, moving only for Arcane Cascade or Inexorable Advance.",
+            "Arcane Orb: the targeted tank's group steps between the tank and the orb to soak. Never soak two in a row.",
+            "Inexorable Advance: run to the opposite wall, wait for the images to dash there, then return to the centre."
+          ],
+          tank: [
+            "Step slightly away from the group when Arcane Orb targets you so your group can soak.",
+            "Taunt swap after every Arcane Orb so the other group takes the next one.",
+            "Move the boss away when the Arcane Images dash onto the raid."
+          ],
+          heal: [
+            "Soak every second Arcane Orb with your group.",
+            "Consider cooldowns on the Runic Tempest target.",
+            "Keep clear of channelling Arcane Images."
+          ],
+          dps: [
+            "Soak every second Arcane Orb with your group.",
+            "Move away from the Arcane Images after they dash.",
+            "Save a defensive for Runic Tempest; move 5+ yards out if you get it."
+          ]
+        },
+        tips: [
+          "A player with Arcane Vulnerability soaking another Arcane Orb takes a huge hit.",
+          "Getting caught under Inexorable Advance deals high damage — be at the far wall early."
+        ],
+        loot: [],
+        source: "https://www.method.gg/wow-forever/raids/the-barrow-deeps/dellynar-songwood"
+      },
+      {
+        name: "Ravus and Darlissa",
+        slug: "ravus-and-darlissa",
+        wing: "Two-boss encounter",
+        difficulty: "3/5",
+        length: "2–3 min",
+        setup: "2 tanks · 2 healers · 6 DPS",
+        image: "https://www.method.gg/images/guides/raids/the-barrow-deeps/ravus-and-darlissa.png",
+        diagram: ["https://www.method.gg/images/uploads/guides/1812260-ravus-darlissa-positioning.jpg"],
+        summary: "Two bosses with identical abilities and one shared health pool, so it doesn't matter which you hit. The fight is about keeping them apart, freeing players charmed by Primal Attraction before they reach a boss, and dropping Out With a Bang puddles at the walls. It's a race against the shrinking floor while the tanks survive Ravish.",
+        abilities: [
+          { name: "Love Crazed", spell: 1309016, icon: "spell_shadow_unholyfrenzy", tags: ["tank", "important"], timing: "If triggered",
+            desc: "+50% attack speed and +300 physical damage. Both gain it if they're near each other; one gains it if a Primal Attraction victim reaches them." },
+          { name: "Ravish", spell: 1292465, icon: "inv_misc_crop_01", tags: ["tank"], timing: "Frequent",
+            desc: "Massive physical hit on each tank. Defensives and healer cooldowns." },
+          { name: "Passion Nova", spell: 1293180, icon: "inv_misc_greateressence", tags: ["healer"], timing: "Both bosses",
+            desc: "Moderate shadow damage to everyone within 30 yards of the caster. Avoid being within 30 yards of both bosses." },
+          { name: "Out With a Bang", spell: 1292406, icon: "sha_spell_warlock_demonsoul_nightborne", tags: [], timing: "Frequent · 2 players",
+            desc: "Pink orb on 2 players: after 6s it hits everyone within 15 yards and leaves a Wicked Discharge puddle. Drop it at the walls." },
+          { name: "Primal Attraction", spell: 1292375, icon: "inv_valentinescardtornleft", tags: ["important"], timing: "~40s · each boss",
+            desc: "Each boss charms the furthest non-tank player and walks them toward itself. Reaching the boss kills the player and gives it Love Crazed. Breaks when the player drops to 50% health; victims can be stunned and slowed." }
+        ],
+        roles: {
+          all: [
+            "Tank the bosses at opposite ends of the room; healers and ranged in the centre, within reach of a wall.",
+            "Place one melee DPS on the far side of each boss to bait Primal Attraction, so the walk is as long as possible.",
+            "When Primal Attraction lands, every DPS switches to slowing, stunning and damaging the victims to 50%.",
+            "Out With a Bang: drop it at the walls, ideally next to other puddles, keeping the middle clear."
+          ],
+          tank: [
+            "Keep the two bosses apart for the whole fight, shifting as the floor fills.",
+            "Defensives ready for every Ravish.",
+            "Slow and damage Primal Attraction victims until they're out of melee range."
+          ],
+          heal: [
+            "Spot heal tanks through Ravish; cooldowns if they have no defensives left.",
+            "Raid topped before every Passion Nova.",
+            "Remove slows and DoTs from freed Primal Attraction victims."
+          ],
+          dps: [
+            "Use a defensive or potion before Passion Nova if you're low.",
+            "Priority on Primal Attraction victims the moment they're charmed."
+          ]
+        },
+        tips: [
+          "A charmed player reaching a boss dies and buffs that boss.",
+          "Method notes Primal Attraction doesn't always pick the furthest player — be ready to react."
+        ],
+        loot: [],
+        source: "https://www.method.gg/wow-forever/raids/the-barrow-deeps/ravus-and-darlissa"
+      },
+      {
+        name: "Sonya Darkhallow",
+        slug: "sonya-darkhallow",
+        wing: "8th boss",
+        difficulty: "4/5",
+        length: "4–6 min",
+        setup: "2 tanks · 2 healers · 6 DPS",
+        image: "https://www.method.gg/images/guides/raids/the-barrow-deeps/sonya-darkhallow.png",
+        diagram: [
+          { src: "https://www.method.gg/images/uploads/guides/17122668-sonya-p1-raidplan.jpg", label: "Phase 1" },
+          { src: "https://www.method.gg/images/uploads/guides/17122642-sonya-intermission-raidplan.jpg", label: "Intermission" },
+          { src: "https://www.method.gg/images/uploads/guides/17122617-sonya-p2-raidplan.jpg", label: "Phase 2" },
+          { src: "https://www.method.gg/images/uploads/guides/17122626-sonya-p3-raidplan.jpg", label: "Phase 3" },
+          { src: "https://www.method.gg/images/uploads/guides/17122654-sonya-p4-raidplan.jpg", label: "Phase 4" }
+        ],
+        summary: "A big step up in difficulty. Main phases alternate with 22-second intermissions at 75%, 50% and 25%, and she gains something new after each one. Phase 2 adds a Guardian Effigy beam, Phase 3 adds a second, and Phase 4 adds an Avatar of Vengeance that must die fast. Intermissions are a dark, trap-filled dance around the room's edge, dodging Shadow Barrage. Shadow Pools stay for the rest of the fight, so each phase uses fresh floor.",
+        abilities: [
+          { name: "Forceful Kick", spell: 1292753, icon: "ability_monk_roundhousekick", tags: ["tank"], timing: "All phases",
+            desc: "Knocks the tank backwards, followed immediately by Shadow Strike. Tank with your back to a wall." },
+          { name: "Shadow Strike", spell: 1292387, icon: "ability_rogue_shadowstrike", tags: ["tank"], timing: "After Forceful Kick",
+            desc: "Shadow hit plus a DoT, a 25% slow and −95% armor for 14s. The other tank must taunt immediately." },
+          { name: "Fan of Knives", spell: 1292396, icon: "ability_rogue_fanofknives", tags: [], timing: "All phases",
+            desc: "Blinks to a random player (favouring those out of melee) and hits everyone around her, with a bleed. Stay spread." },
+          { name: "Enveloping Shadows", spell: 1292989, icon: "spell_shadow_auraofdarkness", tags: [], timing: "75% · 50% · 25%",
+            desc: "Darkens the room with light damage over time and starts the 22-second intermission." },
+          { name: "Trap of Night", spell: 1305350, icon: "ability_ensnare", tags: [], timing: "Intermissions",
+            desc: "Glowing-rune traps around the room that root the player and nearby allies for 6s — usually a wipe. Avoid them." },
+          { name: "Shadow Barrage", spell: 1305053, icon: "spell_holy_circleofrenewal_shadow", tags: ["important"], timing: "Intermissions · 3×",
+            desc: "She teleports to a random player for a huge AoE with a knockback, leaving a Shadow Pool. Move as soon as she blinks." },
+          { name: "Shadow Pool", spell: 1305343, icon: "ability_rogue_envelopingshadows", tags: [], timing: "Permanent",
+            desc: "Damaging puddle left by each Shadow Barrage. Lasts the whole fight." },
+          { name: "Mark of the Raven", spell: 1310753, icon: "inv_pet_wardenowl", tags: [], timing: "P2 (1 beam) · P3–4 (2)",
+            desc: "A Guardian Effigy beam fixates a random player and follows them, pulsing heavy damage. Kite it away from everyone." },
+          { name: "Avatar of Vengeance", spell: 1285610, icon: "spell_shadow_unholyfrenzy", tags: ["important"], timing: "Early P4",
+            desc: "Sonya is stunned for 5s and gains a small permanent damage buff, and spawns the Avatar add. She takes 99% less damage while it lives — swap to it immediately." },
+          { name: "Shadow Sphere", spell: 1292604, icon: "inv_nullstone_shadow", tags: ["healer"], timing: "While Avatar lives",
+            desc: "Unkillable Spirits of Vengeance fire shadow orbs whose damage ramps up quickly. They vanish when the Avatar dies." }
+        ],
+        roles: {
+          all: [
+            "Main phases: tank near a wall, ranged and healers spread for Fan of Knives. Return here after each intermission, on fresh floor.",
+            "Intermissions: stack at a marker on the room's edge (Star, then Moon, then Cross). When she blinks, everyone moves counter-clockwise out of Shadow Barrage, then regroups to bait the next one.",
+            "Find your own safe path in intermissions — don't wait for others. Step around Trap of Night runes.",
+            "Mark of the Raven on you: kite the beam and never drag it through other players.",
+            "Phase 4: all damage on the Avatar of Vengeance, ideally with cooldowns saved for it."
+          ],
+          tank: [
+            "Stand a little off the wall so Forceful Kick throws you into it without a free hit before the taunt.",
+            "Taunt the instant Shadow Strike lands — −95% armor kills the tank who keeps aggro.",
+            "Phase 4: one tank on Sonya, one on the Avatar, kept close; swap targets on each Forceful Kick combo."
+          ],
+          heal: [
+            "Spot heal anyone hit by Fan of Knives — the bleed hurts.",
+            "Phase 4: focus the Shadow Sphere targets as their damage ramps.",
+            "Same intermission movement as everyone else."
+          ],
+          dps: [
+            "Stay spread for Fan of Knives; consider a defensive for it.",
+            "Save damage cooldowns for the Avatar of Vengeance.",
+            "Melee have no extra duties until the first intermission."
+          ]
+        },
+        tips: [
+          "Shadow Pools never go away — plan each phase's positioning on clean floor.",
+          "A late taunt after Shadow Strike usually means a dead tank.",
+          "The longer the Avatar of Vengeance lives, the deadlier Shadow Sphere gets.",
+          "Method notes Shadow Sphere's targeting hasn't been consistent in their testing."
+        ],
+        loot: [],
+        source: "https://www.method.gg/wow-forever/raids/the-barrow-deeps/sonya-darkhallow"
+      },
+      {
+        name: "Umbrinoth",
+        slug: "umbrinoth",
+        wing: "9th and final boss",
+        difficulty: "5/5",
+        length: "7–9 min",
+        setup: "1 tank · 3 healers · 6 DPS",
+        image: "https://www.method.gg/images/guides/raids/the-barrow-deeps/umbrinoth.png",
+        diagram: ["https://www.method.gg/images/uploads/guides/2112267-umbrinoth-raidplan.jpg"],
+        summary: "The hardest fight in the raid, unlocked by resurrecting Sonya Darkhallow after her kill. It's a DPS race against an 8:30 Berserk and a heavy healing fight, so Method suggests one tank and three healers (or 1/2/7 if damage is short). Nether Tear opens add portals at 80/60/40%, and at 20% all three open at once while Might of the Legion speeds him up. Save every cooldown for that final push. Physical DPS should use a Potion of Demon Slaying around 4 minutes in.",
+        abilities: [
+          { name: "Infernal Slash", spell: 1295687, icon: "spell_fire_felhellfire", tags: [], timing: "Every 20–21s",
+            desc: "100-yard frontal cone whose damage is split between everyone hit. Its +50% damage debuff usually expires before the next cast, so ignore it and soak with as many as possible." },
+          { name: "Rain of Chaos", spell: 1295719, icon: "spell_fire_felrainoffire", tags: ["healer"], timing: "Periodic",
+            desc: "Heavy raid-wide damage every 0.5s for 6s. Heal through; personal defensives if low." },
+          { name: "Mark of Doom", spell: 1295704, icon: "spell_warlock_demonbolt", tags: ["dispel"], timing: "~0:15, then every 40s",
+            desc: "Curse on the closest player that kills them after 10s. Decursing it explodes within 3 yards — the tank takes it and steps out before the decurse." },
+          { name: "Mark of Chaos (Tank)", spell: 1295809, icon: "spell_fire_felrainoffire", tags: ["tank"], timing: "With Mark of Doom",
+            desc: "The tank drops a Legion Flame puddle every second for 10s. Keep moving around the boss, away from the raid." },
+          { name: "Mark of Chaos (Other)", spell: 1295767, icon: "spell_fel_incinerate", tags: [], timing: "With Mark of Doom",
+            desc: "Random player; when it expires or is dispelled, an Infernal spawns on them and casts Hellfire (heavy damage within 10 yards) for the rest of the fight. Place it at the room's edge, away from future add spawns." },
+          { name: "Nether Tear", spell: 1295984, icon: "spell_warlock_demonicportal_green", tags: ["important"], timing: "80% · 60% · 40% · 20%",
+            desc: "80%: two waves of Fel Imps that teleport and cast Phase Explosion (interruptible, 10 yards) near death. 60%: an Enraged Felguard with huge melee hits — a ranged player kites it. 40%: four Felhunters channel Fel Infusion on him (−15% damage taken each, plus healing) — stun them. 20%: all three portals at once." },
+          { name: "Might of the Legion", spell: 1295981, icon: "spell_warlock_demonwrath", tags: [], timing: "20%",
+            desc: "+15% attack speed for the rest of the fight." },
+          { name: "Cave In", spell: 1295983, icon: "spell_nature_earthquake", tags: ["healer"], timing: "After the last Nether Tear",
+            desc: "4s cast, then everyone is stunned for 2s. Top the raid (especially the tank) during the cast." },
+          { name: "Berserk", spell: 1289125, icon: "spell_shadow_unholyfrenzy", tags: ["important"], timing: "8:30",
+            desc: "+150% attack speed and +500 physical damage on his attacks — effectively the end of the attempt." }
+        ],
+        roles: {
+          all: [
+            "Positioning by Nether Tear: start north (Cross) for the 80% Fel Imps, move east (Moon) at 60% for the Felguard, west (Star) at 40% for the Felhunters; at 20%, stay near Star or drift slightly south.",
+            "Loosely stack to soak Infernal Slash whenever you're not handling a mark.",
+            "Mark of Chaos (Other) on you: go to a corner or the south edge so the Infernal lands out of the way.",
+            "From 20%: everyone burns the boss, except handling the Felguard kite and Felhunter stuns. AoE fears and stuns (Howl of Terror, Intimidating Shout, Psychic Scream) help."
+          ],
+          tank: [
+            "Stay closest to the boss to take Mark of Doom, then step away from the raid to be decursed.",
+            "Aim Infernal Slash into the raid stack so it's split.",
+            "Keep moving with Mark of Chaos (Tank), dropping Legion Flame away from the group.",
+            "Grab the Fel Imps and Felhunters fast; stun Felhunters to break Fel Infusion.",
+            "Save defensives for Cave In and for the 20% push."
+          ],
+          heal: [
+            "Top the raid before Infernal Slash and Rain of Chaos.",
+            "Top everyone — the tank most of all — during Cave In's cast.",
+            "Save healing cooldowns for 20% onward.",
+            "Stay away from Fel Imps finishing Phase Explosion."
+          ],
+          dps: [
+            "Interrupt Phase Explosion, or move away from the imp.",
+            "Assign a ranged DPS to kite the Enraged Felguard; everyone slows, stuns and kills it without pulling threat.",
+            "Stun the Felhunters the moment they start channelling (40% and 20%).",
+            "Physical DPS: Potion of Demon Slaying around 4 minutes; tunnel the boss after 20%."
+          ]
+        },
+        tips: [
+          "The 8:30 Berserk makes this a hard DPS check — the 20% push decides the kill.",
+          "Unbroken Fel Infusion channels make him much tankier and heal him.",
+          "Infernals from Mark of Chaos (Other) stay all fight; badly placed ones ruin later positioning.",
+          "Method mentions a Ravenlock's War Horn item reportedly tied to collecting all six Tier 1 pieces, but its effect isn't clear yet."
+        ],
+        loot: [],
+        source: "https://www.method.gg/wow-forever/raids/the-barrow-deeps/umbrinoth"
+      }
+    ]
+  }
+];
+
+/* LOOT — per boss slug: [wowhead item id, icon, name, quality (2 green, 3 blue, 4 epic), type] */
+const LOOT = {
+  "bandalar": [[278206, "ability_creature_disease_04", "Dreamcaller's Visage", 4, "Mail Head"], [278212, "inv_shoulder_19", "Mantle of the Greatstag", 4, "Leather Shoulder"], [278215, "inv_misc_cape_01", "Drape of the Black Thorn", 4, "Back"], [278509, "inv_chest_leather_02", "Vest of the Lightless Sky", 4, "Leather Chest"], [278207, "inv_chest_plate11", "Ironoak Breastplate", 4, "Plate Chest"], [278210, "inv_bracer_07", "Moonwake Bands", 4, "Cloth Wrist"], [278213, "inv_bracer_02", "Stormroot Bindings", 4, "Mail Wrist"], [278205, "inv_gauntlets_26", "Longwatch Handguards", 4, "Mail Hands"], [278496, "inv_gauntlets_30", "Starbreaker Gauntlets", 4, "Mail Hands"], [278204, "inv_belt_22", "Wildkeeper's Cord", 4, "Leather Waist"], [278513, "inv_belt_33", "Belt of Fallen Kingdoms", 4, "Plate Waist"], [278203, "inv_pants_cloth_02", "Moonwoven Leggings", 4, "Cloth Legs"], [278211, "inv_boots_05", "Grovewalker Treads", 4, "Leather Feet"], [278214, "inv_boots_plate_02", "Rootbreaker Boots", 4, "Plate Feet"], [278519, "inv_jewelry_ring_56", "Votive Ring", 4, "Finger"], [278208, "spell_lifegivingseed", "Seed of Eternity", 4, "Trinket"], [278209, "inv_hand_1h_raidhyjalc60_d_01", "Bandalar's Grasp", 4, "Fist Weapon One-Hand"], [278202, "inv_polearm_2h_emeralddreamoutdoor_d_01", "Dreampiercer", 4, "Polearm Two-Hand"], [18202, "inv_misc_monsterclaw_04", "Eskhandar's Left Claw", 4, "Fist Weapon Off Hand"]],
+  "ancient-of-decay": [[278247, "inv_helmet_06", "Hood of Twisted Renewal", 4, "Cloth Head"], [279484, "inv_helmet_38", "Shawl of the Seventh Vision", 4, "Cloth Head"], [278237, "inv_misc_bandana_01", "Mask of Festering Madness", 4, "Leather Head"], [278271, "inv_jewelry_necklace_01", "Seed of Unreason", 4, "Neck"], [278270, "inv_cape_cloth_raidwarlockhyjalc60_d_01", "Decayer's Drape", 4, "Back"], [278236, "inv_chest_cloth_42", "Robe of Withered Boughs", 4, "Cloth Chest"], [278251, "inv_chest_chain_04", "Blightbark Hauberk", 4, "Mail Chest"], [279486, "inv_chest_plate13", "Dynastic Breastplate", 4, "Plate Chest"], [278250, "inv_bracer_12", "Sporebloom Bracers", 4, "Leather Wrist"], [279485, "inv_gauntlets_70", "Gloves of Unbound Thought", 4, "Leather Hands"], [278239, "inv_gauntlets_28", "Grips of Fading Life", 4, "Plate Hands"], [278497, "inv_belt_leather_raiddruidhyjalc60_d_01", "Cord of Ancient Burden", 4, "Leather Waist"], [278240, "inv_belt_35", "Rootbound Girdle", 4, "Plate Waist"], [272403, "inv_belt_33", "Valiant's Waistguard", 4, "Plate Waist"], [278248, "inv_pants_09", "Leggings of Forgotten Duty", 4, "Leather Legs"], [278511, "inv_pants_06", "Kaldorei Resistance Leggings", 4, "Mail Legs"], [278238, "inv_boots_04", "Thornrot Treads", 4, "Mail Feet"], [278253, "inv_boots_plate_05", "Fallen Grove Sabatons", 4, "Plate Feet"], [278217, "inv_axe_2h_raidhyjalc60_d_01", "Wyr'raendor, the Rotcleaver", 4, "Two-Hand"], [278216, "inv_shield_1h_raidhyjalc60_d_01", "Bulwark of Lost Seasons", 4, "Shield"]],
+  "time-lost-battalion": [[278258, "inv_helmet_01", "Greathelm of the Colossus", 4, "Plate Head"], [278263, "inv_shoulder_05", "Spritewing Mantle", 4, "Cloth Shoulder"], [278526, "inv_shoulder_21", "Pauldrons of Zin-Azshari", 4, "Plate Shoulder"], [278539, "inv_cape_cloth_raidmagehyjalc60_d_01", "Astral Veil", 4, "Back"], [278259, "inv_cape_leather_raidroguehyjalc60_d_01", "Phantom Commander Cloak", 4, "Back"], [278255, "inv_chest_plate06", "Echoesworn Brigandine", 4, "Leather Chest"], [278257, "inv_bracer_06", "Spiritbound Wristguards", 4, "Mail Wrist"], [278264, "inv_gauntlets_22", "Vaelorian's Clutches", 4, "Leather Hands"], [278256, "inv_belt_mail_raidhunterhyjalc60_d_01", "Belt of Endless Marches", 4, "Mail Waist"], [279489, "inv_belt_15", "Starcaller Cord", 4, "Mail Waist"], [278268, "inv_belt_plate_raidpaladinhyjalc60_d_01", "Girdle of Living Granite", 4, "Plate Waist"], [278520, "inv_pants_cloth_12", "Moonscribe Trousers", 4, "Cloth Legs"], [278267, "inv_pants_plate_15", "Legguards of the Last Stand", 4, "Plate Legs"], [278254, "inv_boots_cloth_19", "Footwraps of the Fallen Watch", 4, "Cloth Feet"], [278266, "inv_boots_chain_06", "Legionstriders", 4, "Mail Feet"], [278498, "inv_jewelry_ring_31", "Astraea's Promise", 4, "Finger"], [278269, "inv_jewelry_ring_37", "Basaltus' Seal", 4, "Finger"], [278218, "inv_sword_1h_raidhyjalc60_d_01", "Rumination", 4, "One-Hand"], [278260, "inv_throwingknife_04", "Wraithfang Knives", 4, "Thrown"]],
+  "sylvestris-dusksong": [[278280, "inv_helmet_32", "Tempestwing Circlet", 4, "Cloth Head"], [278273, "inv_helmet_17", "Roostkeeper's Visage", 4, "Leather Head"], [278546, "inv_jewelry_necklace_16", "Shockseed Amulet", 4, "Neck"], [278298, "inv_jewelry_necklace_22", "Skywarden Pendant", 4, "Neck"], [278297, "inv_shoulder_26", "Thundercrest Pauldrons", 4, "Plate Shoulder"], [278275, "inv_chest_chain_05", "Cuirass of the Broken Oath", 4, "Mail Chest"], [278296, "inv_chest_plate14", "Aerieguard Breastplate", 4, "Plate Chest"], [278499, "inv_bracer_mail_raidshamanhyjalc60_d_01", "Kindred Bands", 4, "Mail Wrist"], [278537, "inv_gauntlets_31", "Great-Horn Gauntlets", 4, "Plate Hands"], [278277, "inv_gauntlets_28", "Huntmaster's Gauntlets", 4, "Plate Hands"], [278272, "inv_belt_cloth_raidpriesthyjalc60_d_01", "Belt of Restorative Gales", 4, "Cloth Waist"], [278295, "inv_belt_17", "Girdle of Soothing Winds", 4, "Mail Waist"], [278294, "inv_pants_08", "Dusksong Dungarees", 4, "Leather Legs"], [278274, "inv_boots_cloth_07", "Summitrider Footpads", 4, "Leather Feet"], [278547, "inv_jewelry_ring_28", "Nighthunt Signet", 4, "Finger"], [18203, "inv_misc_monsterclaw_04", "Eskhandar's Right Claw", 4, "Fist Weapon Main Hand"], [278220, "inv_hand_1h_raidbarrowc60_d_01", "Stormwraith's Talon", 4, "Fist Weapon One-Hand"], [278219, "inv_bow_1h_raidhyjalc60_d_01", "Featherstorm Longbow", 4, "Bow Ranged"], [278278, "inv_misc_book_02", "Libram of the Wild Sky", 4, "Libram Relic"]],
+  "old-gloomlurker": [[278417, "ability_mount_whitedirewolf", "Helm of the Murkwatch", 4, "Mail Head"], [278421, "inv_shoulder_12", "Spaulders of Lost Paths", 4, "Leather Shoulder"], [278425, "inv_shoulder_22", "Patient Terror Pauldrons", 4, "Plate Shoulder"], [278514, "inv_cape_mail_raidshamanhyjalc60_d_01", "Shroud of Bygone Thrones", 4, "Back"], [278420, "inv_chest_cloth_39", "Robe of Unseen Whispers", 4, "Cloth Chest"], [278422, "inv_chest_plate07", "Gloomhide Chestguard", 4, "Mail Chest"], [278508, "inv_gauntlets_23", "Last Seer's Handwraps", 4, "Cloth Hands"], [278413, "inv_gauntlets_16", "Mirewoven Mitts", 4, "Cloth Hands"], [278510, "inv_gauntlets_09", "Thunderwake Handguards", 4, "Mail Hands"], [278418, "inv_gauntlets_29", "Suffocating Gauntlets", 4, "Plate Hands"], [278416, "inv_belt_mail_raidshamanhyjalc60_d_01", "Belt of Faded Steps", 4, "Mail Waist"], [278424, "inv_belt_27", "Girdle of the Drowned", 4, "Plate Waist"], [278414, "inv_pants_05", "Miststalker Leggings", 4, "Leather Legs"], [278503, "inv_boots_cloth_15", "Boots of Hidden Tracks", 4, "Leather Feet"], [278426, "inv_jewelry_ring_08", "Gloomrunner's Ring", 4, "Finger"], [278419, "inv_elemental_primal_life", "Old Gloomlurker Eye", 4, "Trinket"], [278227, "inv_axe_1h_raidhyjalc60_d_01", "Dreadmire Hatchet", 4, "Axe One-Hand"], [278226, "inv_wand_1h_raidhyjalc60_d_01", "Wand of Forgotten Wails", 4, "Wand Ranged"]],
+  "gharalis-the-abyssal": [[278432, "inv_helmet_13", "Helm of the Empty Vessel", 4, "Plate Head"], [278504, "spell_shadow_evileye", "Gharalis' Nightmare", 4, "Neck"], [278442, "inv_shoulder_01", "Sunken Spaulders", 4, "Leather Shoulder"], [278431, "inv_shoulder_14", "Pauldrons of the Hollow God", 4, "Mail Shoulder"], [278434, "inv_bracer_cloth_raidpriesthyjalc60_d_01", "Specterskin Bracers", 4, "Cloth Wrist"], [278435, "inv_bracer_leather_raidroguehyjalc60_d_01", "Bands of the Abyss", 4, "Leather Wrist"], [278545, "inv_bracer_03", "Dawnbloom Bracers", 4, "Plate Wrist"], [278430, "inv_gauntlets_15", "Rothide Handguards", 4, "Leather Hands"], [278438, "inv_misc_desecrated_mailglove", "Soulwake Gauntlets", 4, "Mail Hands"], [278428, "inv_belt_cloth_raidmagehyjalc60_d_01", "Cincture of Possession", 4, "Cloth Waist"], [279491, "inv_belt_10", "Stagspeaker Sash", 4, "Cloth Waist"], [278436, "inv_pants_03", "Leggings of Borrowed Flesh", 4, "Mail Legs"], [279492, "inv_boots_01", "Boots of Gentle Rain", 4, "Mail Feet"], [278439, "inv_boots_plate_09", "Monolith Sabatons", 4, "Plate Feet"], [278433, "inv_jewelry_ring_39", "Loop of Lingering Echoes", 4, "Finger"], [280206, "inv_mace_2h_raidbarrowc60_d_01", "Abysswalker Greathammer", 4, "Mace Two-Hand"], [278228, "inv_polearm_2h_raidhyjalc60_d_01", "Halberd of Regret", 4, "Polearm Two-Hand"], [278440, "spell_nature_diseasecleansingtotem", "Totem of The Undergrove", 4, "Totem Relic"]],
+  "kathris-the-haunted": [[279030, "inv_shoulder_22", "Corrupted Pauldrons of the Harbinger", 4, "Shoulder Tier Token"], [279029, "inv_shoulder_22", "Corrupted Pauldrons of the Sentinel", 4, "Shoulder Tier Token"], [279028, "inv_shoulder_22", "Corrupted Pauldrons of the Warden", 4, "Shoulder Tier Token"], [278450, "inv_helmet_56", "Phantomspeaker Mask", 4, "Mail Head"], [278453, "inv_jewelry_necklace_04", "Whisperchain Amulet", 4, "Neck"], [278449, "inv_chest_leather_03", "Tunic of the Restless", 4, "Leather Chest"], [278505, "inv_bracer_11", "Shackles of Lost Sisters", 4, "Cloth Wrist"], [278445, "inv_bracer_19", "Vambraces of Bound Spirit", 4, "Plate Wrist"], [278474, "inv_pants_plate_03", "Legplates of Mourning", 4, "Plate Legs"], [278463, "inv_boots_cloth_10", "Shriekstep Slippers", 4, "Cloth Feet"], [278229, "inv_staff_2h_raidhyjalc60_d_01", "Soulrip Staff", 4, "Staff Two-Hand"]],
+  "anara-chillwind": [[278302, "inv_helmet_04", "Crown of the Crescent Hunt", 4, "Mail Head"], [278524, "inv_helmet_43", "Moon Guard Warhelm", 4, "Mail Head"], [278538, "inv_jewelry_necklace_11", "Oath of Elune", 4, "Neck"], [279487, "inv_shoulder_02", "Shoulders of the First Priestess", 4, "Cloth Shoulder"], [278299, "inv_shirt_17", "Robe of Veiled Stars", 4, "Cloth Chest"], [278307, "inv_chest_cloth_14", "Starshaper Vestments", 4, "Leather Chest"], [278500, "inv_chest_plate10", "Convergence Plate", 4, "Plate Chest"], [278300, "inv_bracer_08", "Astral Bindings", 4, "Leather Wrist"], [278310, "inv_gauntlets_30", "Gauntlets of Lunar Resolve", 4, "Plate Hands"], [278308, "inv_belt_leather_raidroguehyjalc60_d_01", "Moonsplitter Cord", 4, "Leather Waist"], [278303, "inv_belt_plate_raidwarriorhyjalc60_d_01", "Shattering Star Girdle", 4, "Plate Waist"], [278309, "inv_pants_leather_01", "Starfall Leggings", 4, "Mail Legs"], [278306, "inv_boots_cloth_03", "Moonstep Slippers", 4, "Cloth Feet"], [278301, "inv_boots_cloth_14", "Phasewalkers", 4, "Mail Feet"], [278311, "inv_jewelry_ring_34", "Ring of Last Light", 4, "Finger"], [278304, "ability_druid_eclipse", "Prism of Duality", 4, "Trinket"], [278221, "inv_sword_1h_raidhyjalc60_d_01", "Eventide Blade", 4, "Sword Main Hand"], [278540, "inv_throwingknife_05", "Starlight Throwing Knives", 4, "Thrown"], [278305, "inv_wand_1h_raidhyjalc60_d_01", "Wand of Pale Light", 4, "Wand Ranged"]],
+  "elder-minderel": [[278318, "inv_helmet_23", "Headdress of Enduring Faith", 4, "Cloth Head"], [278313, "inv_helmet_21", "Cowl of Winter's Grace", 4, "Leather Head"], [278315, "inv_helmet_25", "Helm of the Unbreakable", 4, "Plate Head"], [278323, "inv_jewelry_necklace_04", "Great Bear's Mark", 4, "Neck"], [278312, "inv_shoulder_25", "Frozen Shoulderpads", 4, "Cloth Shoulder"], [278317, "inv_cape_leather_raiddruidhyjalc60_d_01", "Shroud of Vitality", 4, "Back"], [278541, "inv_chest_cloth_01", "Vest of Unshackled Beasts", 4, "Cloth Chest"], [278314, "inv_chest_chain_07", "Chain of the Dark Elder", 4, "Mail Chest"], [278544, "inv_chest_chain_05", "Wildfang Chainmail", 4, "Mail Chest"], [278542, "inv_bracer_09", "Dreamsap Wristguards", 4, "Leather Wrist"], [278321, "inv_bracer_18", "Snowdrift Bindings", 4, "Mail Wrist"], [278322, "inv_bracer_plate_raidwarriorhyjalc60_d_01", "Bearclaw Bracers", 4, "Plate Wrist"], [278320, "inv_belt_31", "Waistband of Ala'ro", 4, "Mail Waist"], [278319, "inv_pants_10", "Leggings of the White Summit", 4, "Leather Legs"], [278501, "inv_boots_cloth_11", "Blackthorne Boots", 4, "Cloth Feet"], [278480, "inv_boots_cloth_02", "Foreststalker Treads", 4, "Leather Feet"], [278316, "inv_boots_plate_07", "Froststride Sabatons", 4, "Plate Feet"], [278222, "inv_mace_1h_raidhyjalc60_d_01", "Beastbreaker", 4, "One-Hand"], [278223, "inv_weapon_shortblade_54", "Fang of the Forlorn", 4, "Main Hand"]],
+  "tracker-stillwind": [[279042, "inv_boots_plate_04", "Corrupted Boots of the Harbinger", 4, "Feet Tier Token"], [279041, "inv_boots_plate_04", "Corrupted Boots of the Sentinel", 4, "Feet Tier Token"], [279040, "inv_boots_plate_04", "Corrupted Boots of the Warden", 4, "Feet Tier Token"], [278451, "inv_helmet_19", "Crown of Vigilance", 4, "Plate Head"], [278410, "inv_shoulder_10", "Spaulders of the King's Hunt", 4, "Mail Shoulder"], [278412, "inv_cape_plate_raidwarriorhyjalc60_d_01", "Cloak of the Unerring", 4, "Back"], [278502, "inv_bracer_13", "Stillwind's Bindings", 4, "Leather Wrist"], [278390, "inv_gauntlets_19", "Godhunter Grips", 4, "Leather Hands"], [278393, "inv_belt_12", "Primeval Beast Girdle", 4, "Waist"], [278389, "inv_pants_07", "Wildweave Pants", 4, "Cloth Legs"], [278411, "inv_pants_mail_21", "Legplates of Predatory Instinct", 4, "Plate Legs"], [278224, "inv_sword_1h_raidhyjalc60_d_01", "Yjn'raathma, Sword of the Still Wind", 4, "Sword One-Hand"], [16665, "inv_misc_book_11", "Tome of Tranquilizing Shot", 2, "Hunter Spellbook"]],
+  "council-of-thorns": [[278457, "inv_helmet_55", "Starsong Circlet", 4, "Leather Head"], [279490, "inv_helmet_03", "Vanguard Greathelm", 4, "Plate Head"], [278446, "inv_misc_cape_09", "Cloak of the Verdant Conclave", 4, "Back"], [278458, "inv_bracer_16", "Bracers of Natural Order", 4, "Mail Wrist"], [278407, "inv_gauntlets_06", "Gloves of Flourishing Grace", 4, "Cloth Hands"], [278392, "inv_belt_23", "Grovemender's Cinch", 4, "Waist"], [278408, "inv_pants_cloth_06", "Chaps of Faded Reverie", 4, "Leather Legs"], [279488, "inv_pants_cloth_08", "Nightsaber Leggings", 4, "Leather Legs"], [278443, "inv_pants_mail_06", "Leggings of Ancient Council", 4, "Mail Legs"], [278455, "inv_boots_cloth_05", "Footwraps of Serenity", 4, "Cloth Feet"], [278409, "inv_boots_07", "Ashleaf Treads", 4, "Leather Feet"], [278456, "inv_boots_cloth_04", "Rootbinder's Boots", 4, "Leather Feet"], [278459, "inv_boots_plate_06", "Direclaw Greaves", 4, "Feet"], [278522, "inv_boots_08", "Footpads of the Sisterhood", 4, "Feet"], [278506, "inv_misc_root_02", "Ring of Root and Star", 4, "Finger"], [278454, "inv_knife_1h_raidhyjalc60_d_01", "Astralthorn Dagger", 4, "Main Hand"], [278447, "inv_sword_37", "Sacred Glade Talwar", 4, "One-Hand"], [278460, "inv_relics_idolofrejuvenation", "Idol of the Wild Court", 4, "Relic"]],
+  "nythus-the-dreambound": [[278475, "inv_jewelry_necklace_12", "Gorget of Remorse", 4, "Neck"], [278441, "inv_shoulder_18", "Dreamless Sky Epaulets", 4, "Cloth Shoulder"], [278394, "inv_shoulder_15", "Drake Root Pauldrons", 4, "Plate Shoulder"], [278429, "inv_chest_leather_06", "Dreambound Husk", 4, "Leather Chest"], [278473, "inv_bracer_mail_raidhunterhyjalc60_d_01", "Sky-Shorn Bracers", 4, "Mail Wrist"], [278507, "inv_bracer_15", "Dream Prison Shackles", 4, "Plate Wrist"], [278464, "inv_gauntlets_21", "Gloves of Bitter Service", 4, "Leather Hands"], [278448, "inv_pants_cloth_02", "Lucid Slumber Leggings", 4, "Cloth Legs"], [278444, "inv_boots_chain_03", "Boots of Emerald Lightning", 4, "Feet"], [278395, "inv_jewelry_ring_41", "Band of the Bound Wyrm", 4, "Finger"], [278476, "inv_misc_herb_nightmareseed", "Bark of the Scale", 4, "Trinket"], [278461, "inv_weapon_shortblade_39", "Secare'alas, Edge of Shattering Skies", 4, "One-Hand"], [266151, "7957679", "Twisted Bough of the World Tree", 4, "Two-Hand"], [278405, "spell_nature_crystalball", "Despair's End", 4, "Held In Off-hand"]],
+  "onyxia": [[279033, "inv_helmet_24", "Corrupted Helm of the Harbinger", 4, "Head Tier Token"], [279032, "inv_helmet_24", "Corrupted Helm of the Sentinel", 4, "Head Tier Token"], [279031, "inv_helmet_24", "Corrupted Helm of the Warden", 4, "Head Tier Token"], [18205, "inv_belt_12", "Eskhandar's Collar", 4, "Neck"], [278550, "inv_cape_plate_raidpaladinhyjalc60_d_01", "Regent's Veil", 4, "Back"], [17078, "inv_misc_cape_16", "Sapphiron Drape", 4, "Back"], [279047, "inv_bracer_cloth_raidwarlockhyjalc60_d_01", "Black Court Bindings", 4, "Cloth Wrist"], [278549, "inv_bracer_14", "Bracers of Royal Authority", 4, "Plate Wrist"], [278552, "inv_glove_leather_skybornec60_b_02", "Grips of Influence", 4, "Leather Hands"], [278548, "inv_belt_30", "Sash of the Broodmother", 4, "Cloth Waist"], [278553, "inv_pant_mail_raidshamanhyjalc60_d_01", "Prestor's Stride", 4, "Mail Legs"], [18813, "inv_jewelry_ring_13", "Ring of Binding", 4, "Finger"], [17064, "inv_misc_monsterscales_15", "Shard of the Scale", 4, "Trinket"], [17068, "inv_axe_09", "Deathbringer", 4, "Axe One-Hand"], [228162, "inv_sword_13", "Deceit", 4, "Dagger Main Hand"], [228166, "inv_misc_key_15", "Key to the Kingdom", 4, "Staff Two-Hand"], [278551, "inv_mace_08", "Matron's Call", 4, "Mace Main Hand"], [17075, "inv_sword_18", "Vis'kag the Bloodletter", 4, "Sword One-Hand"], [17067, "inv_misc_book_07", "Ancient Cornerstone Grimoire", 4, "Held In Off-hand"], [228165, "inv_spear_07", "Dragonslayer's Javelin", 4, "Thrown"], [22890, "inv_misc_book_07", "Tome of Frost Ward V", 3, "Mage Spellbook"], [22891, "inv_misc_book_07", "Grimoire of Shadow Ward IV", 3, "Warlock Spellbook"], [21106, "inv_misc_stonetablet_03", "Draconic for Dummies", 4, "Miscellaneous"], [18423, "inv_misc_head_dragon_01", "Head of Onyxia", 4, "Quest Item"], [18705, "spell_holy_dispelmagic", "Mature Black Dragon Sinew", 4, "Quest Item"], [17966, "inv_misc_bag_22", "Onyxia Hide Backpack", 2, "Bag"]],
+  "chillhowl": [[278615, "inv_helmet_27", "Crown of the Hollow Queen", 4, "Cloth Head"], [278607, "inv_shoulder_05", "Auroral Epaulets", 4, "Leather Shoulder"], [18204, "inv_misc_cape_07", "Eskhandar's Pelt", 4, "Back"], [278657, "inv_misc_desecrated_platebracer", "Deepwell Armguards", 4, "Plate Wrist"], [279493, "inv_gauntlets_32", "Chillhowl's Dominion", 4, "Plate Hands"], [278616, "inv_belt_03", "Winterhide Cinch", 4, "Leather Waist"], [278611, "inv_pants_mail_15", "Legguards of Bitter Cold", 4, "Mail Legs"], [278656, "inv_boots_cloth_16", "Snowrunners", 4, "Mail Feet"], [278555, "8095489", "Deepscar Knucklebreaker", 4, "Mace One-Hand"], [278666, "inv_bow_1h_raidbarrowc60_d_01", "Crystalstring Hornbow", 4, "Bow Ranged"], [277172, "inv_jewelcrafting_gem_10", "Corrupted Chillhowl Shard", 3, "Miscellaneous"]],
+  "elder-tangleclaw": [[278960, "inv_helmet_20", "Crown of the Blackmaw", 4, "Plate Head"], [278959, "inv_shoulder_11", "Skyhowl Spaulder", 4, "Mail Shoulder"], [278962, "inv_cape_mail_raidhunterhyjalc60_d_01", "Omenfur Pelt", 4, "Back"], [278947, "inv_gauntlets_07", "Hands of the Ancestors", 4, "Leather Hands"], [279497, "inv_belt_24", "Warbelt of the Wildlord", 4, "Mail Waist"], [278958, "inv_pants_14", "Greatbear Legguards", 4, "Leather Legs"], [278961, "inv_boots_plate_04", "Earthshaker Sabatons", 4, "Plate Feet"], [278669, "inv_axe_2h_raidbarrowc60_d_01", "Blackmaw Chopper", 4, "Axe Two-Hand"], [278668, "inv_misc_monsterclaw_03", "The Tangleclaw", 4, "Fist Weapon Main Hand"], [278963, "inv_relics_totemofrebirth", "Totem of Elders", 4, "Totem Relic"], [277175, "inv_misc_uncutgemsuperior6", "Corrupted Tangleclaw Shard", 3, "Miscellaneous"]],
+  "khalith-the-dreadspinner": [[278936, "inv_misc_bandana_03", "Mask of the Dreadmother", 4, "Leather Head"], [278660, "inv_shoulder_07", "Twin Fang Mantle", 4, "Leather Shoulder"], [278942, "inv_misc_bone_taurenskull_01", "Gravesilk Mantle", 4, "Mail Shoulder"], [278935, "inv_chest_fur", "Scarletfang Vest", 4, "Leather Chest"], [278938, "inv_gauntlets_10", "Venomclasp Gauntlets", 4, "Plate Hands"], [278659, "inv_belt_07", "Webwoven Sash", 4, "Cloth Waist"], [278934, "inv_pants_13", "Dreadspun Legwraps", 4, "Cloth Legs"], [279496, "inv_boots_plate_02", "Broodweaver's Sabatons", 4, "Plate Feet"], [278939, "spell_nature_web", "The Hanging Thread", 4, "Trinket"], [278664, "inv_staff_2h_raidbarrowc60_d_01", "Gallowsbough", 4, "Staff Two-Hand"], [277174, "inv_misc_gem_x4_rare_cut_blue", "Corrupted Dreadspinner Shard", 3, "Miscellaneous"]],
+  "well-of-sorrow": [[278929, "inv_helm_leather_skybornec60_b_01", "Moonmist Mask", 4, "Leather Head"], [278933, "inv_jewelry_necklace_29", "Riptide Pendant", 4, "Neck"], [278931, "inv_chest_chain_11", "Breastplate of the Drowned Moon", 4, "Mail Chest"], [278928, "inv_bracer_12", "Manaflow Bracers", 4, "Cloth Wrist"], [279495, "inv_pants_cloth_18", "Leggings of Overwhelming Power", 4, "Cloth Legs"], [278932, "inv_pants_plate_10", "Undertow Legplates", 4, "Plate Legs"], [278930, "inv_boots_cloth_12", "Stillwater Striders", 4, "Leather Feet"], [278927, "inv_jewelry_ring_29", "Purified Loop", 4, "Finger"], [278661, "inv_sword_2h_raidbarrowc60_d_01", "Hexcalibur", 4, "Two-Hand"], [278667, "inv_wand_1h_raidbarrowc60_d_01", "Sorrow's Reflection", 4, "Ranged"], [277178, "inv_jewelcrafting_gem_42", "Corrupted Sorrowful Shard", 3, "Miscellaneous"]],
+  "amethrax": [[278914, "inv_helmet_14", "Crystalheart Skullcap", 4, "Mail Head"], [278662, "inv_chest_cloth_12", "Garb of Endless Gleam", 4, "Cloth Chest"], [279494, "inv_bracer_04", "Vambraces of Echoing Stone", 4, "Mail Wrist"], [278918, "inv_gauntlets_17", "Gemcutter's Grips", 4, "Mail Hands"], [278663, "inv_pants_leather_21", "Cabochon-Stitched Leggings", 4, "Leather Legs"], [278920, "inv_pants_04", "Talusguard Legplates", 4, "Plate Legs"], [278919, "inv_boots_chain_05", "Pulsewalker Boots", 4, "Mail Feet"], [278921, "inv_jewelry_ring_09", "Ring of Violet Diamonds", 4, "Finger"], [278614, "inv_polearm_2h_raidbarrowc60_d_01", "Strataspike", 4, "Two-Hand"], [278658, "inv_shield_1h_raidbarrowc60_d_01", "Crystalline Rampart", 4, "Shield"], [277179, "jewelcrafting_cut-standart-gem_color1", "Corrupted Amethrax Shard", 3, "Miscellaneous"]],
+  "dellynar-songwood": [[278940, "inv_helmet_08", "Circlet of Preserved Moments", 4, "Cloth Head"], [278943, "inv_bracer_05", "Bracers of Elsewhere", 4, "Mail Wrist"], [278971, "inv_gauntlets_20", "Gloves of Distant Self", 4, "Cloth Hands"], [278941, "inv_gauntlets_14", "Songwood Grasps", 4, "Leather Hands"], [278937, "inv_boots_chain_10", "Flickerstep Treads", 4, "Mail Feet"], [279499, "inv_jewelry_ring_10", "Paradox Band", 4, "Finger"], [278945, "inv_jewelry_ring_21", "The Uncertain Circle", 4, "Finger"], [278975, "inv_misc_pocketwatch_02", "Inverted Stopwatch", 4, "Trinket"], [278671, "inv_staff_04", "Parallax", 4, "Two-Hand"], [278665, "inv_axe_1h_raidbarrowc60_d_01", "Riftbite", 4, "One-Hand"]],
+  "ravus-and-darlissa": [[279036, "inv_gauntlets_27", "Corrupted Gloves of the Harbinger", 4, "Hands Tier Token"], [279035, "inv_gauntlets_27", "Corrupted Gloves of the Sentinel", 4, "Hands Tier Token"], [279034, "inv_gauntlets_27", "Corrupted Gloves of the Warden", 4, "Hands Tier Token"], [279498, "inv_jewelry_necklace_05", "Locket of Forbidden Love", 4, "Neck"], [278968, "inv_shoulder_31", "Mantle of Desire", 4, "Plate Shoulder"], [278964, "inv_chest_cloth_17", "Darlissa's Embrace", 4, "Cloth Chest"], [278965, "inv_belt_25", "Lover's Guile", 4, "Leather Waist"], [278916, "inv_belt_28", "Waistguard of Hidden Splendor", 4, "Plate Waist"], [278967, "inv_pants_mail_08", "Kilt of Eternal Devotion", 4, "Mail Legs"], [278556, "inv_boots_cloth_13", "Sayaadstep Sandals", 4, "Cloth Feet"], [278966, "inv_boots_03", "Footpads of Secret Trysts", 4, "Leather Feet"], [278670, "inv_knife_1h_raidbarrowc60_d_01", "Edge of Obsession", 4, "One-Hand"], [278969, "inv_relics_idolofferocity", "Idol of Primal Attraction", 4, "Relic"]],
+  "sonya-darkhallow": [[279039, "inv_pants_plate_17", "Corrupted Leggings of the Harbinger", 4, "Legs Tier Token"], [279038, "inv_pants_plate_17", "Corrupted Leggings of the Sentinel", 4, "Legs Tier Token"], [279037, "inv_pants_plate_17", "Corrupted Leggings of the Warden", 4, "Legs Tier Token"], [278980, "inv_jewelry_necklace_06", "Hunter's Trophy", 4, "Neck"], [278987, "inv_shoulder_16", "Doomwarden Spaulders", 4, "Leather Shoulder"], [278979, "inv_chest_plate16", "Warden's Resolve", 4, "Plate Chest"], [278977, "inv_bracer_leather_raiddruidhyjalc60_d_01", "Nightwarden Bindings", 4, "Leather Wrist"], [278978, "inv_bracer_10", "Bracers of Unending Watch", 4, "Mail Wrist"], [279503, "inv_gauntlets_13", "Talons of the Iron Raven", 4, "Leather Hands"], [278944, "inv_belt_34", "Waistguard of the Inexorable", 4, "Plate Waist"], [278976, "inv_boots_cloth_01", "Footpads of Final Judgment", 4, "Cloth Feet"], [278981, "inv_jewelry_ring_16", "Signet of Darkhallow", 4, "Finger"], [276786, "inv_sword_1h_raidbarrowc60_d_01", "Quel'Shalla, the Perfect Darkness", 4, "One-Hand"], [269027, "inv_sword_1h_raidbarrowc60_d_01", "Sonya's Darkened Glaive", 4, "One-Hand"], [278957, "inv_bow_2h_skybornec60_b_01", "Buriza-Do Kyanon", 4, "Ranged"]],
+  "umbrinoth": [[278972, "inv_helmet_24", "Hood of Fractured Halls", 4, "Leather Head"], [278913, "inv_misc_organ_01", "Umbrinoth's Heart", 4, "Neck"], [278946, "inv_shoulder_03", "Deepburn Mantle", 4, "Cloth Shoulder"], [278922, "inv_shoulder_09", "Legion Commander Mantle", 4, "Cloth Shoulder"], [278925, "inv_shoulder_71", "Skullforged Pauldrons", 4, "Mail Shoulder"], [278915, "inv_shoulder_27", "Pauldrons of Shattered Summits", 4, "Plate Shoulder"], [278613, "inv_shoulder_20", "Pit Lord Pauldrons", 4, "Plate Shoulder"], [278917, "inv_cape_cloth_raidpriesthyjalc60_d_01", "Drape of the Black March", 4, "Back"], [278608, "inv_chest_leather_05", "Demonhide Harness", 4, "Leather Chest"], [278973, "inv_chest_chain_17", "Warhide Vest", 4, "Mail Chest"], [278956, "inv_chest_plate08", "Doomseer Breastplate", 4, "Plate Chest"], [278948, "inv_bracer_01", "Destructive Bindings", 4, "Leather Wrist"], [278685, "inv_bracer_17", "Armplates of Dominion", 4, "Plate Wrist"], [278923, "inv_gauntlets_24", "Grips of Tortured Worlds", 4, "Cloth Hands"], [278924, "inv_gauntlets_08", "Mooncrusher Handguards", 4, "Leather Hands"], [278655, "inv_gauntlets_12", "Felclaw Gauntlets", 4, "Mail Hands"], [278988, "inv_glove_leather_skybornec60_b_01", "Legionmaster's Handgrips", 4, "Mail Hands"], [278986, "inv_belt_29", "Defiance Waistcord", 4, "Cloth Waist"], [278951, "inv_belt_16", "Darklash Girdle", 4, "Mail Waist"], [278926, "inv_belt_01", "Fallen World Girdle", 4, "Plate Waist"], [278989, "inv_belt_39", "Worldbreaker Belt", 4, "Plate Waist"], [278970, "inv_pants_11", "Legwraps of Gathering Flame", 4, "Cloth Legs"], [278974, "inv_boots_plate_01", "Dreadbound Sabatons", 4, "Plate Feet"], [278990, "inv_misc_horn_05", "Left Tusk of Umbrinoth", 4, "Trinket"], [280573, "inv_misc_horn_03", "Right Tusk of Umbrinoth", 4, "Trinket"], [278678, "inv_spear_03", "Drazhuul, Harvester of Empires", 4, "Two-Hand"], [278985, "inv_sword_31", "Felbrand", 4, "Main Hand"]],
+  "the-wild-king": [[279026, "inv_chest_chain_03", "Corrupted Chestguard of the Harbinger", 4, "Chest Tier Token"], [279025, "inv_chest_chain_03", "Corrupted Chestguard of the Sentinel", 4, "Chest Tier Token"], [279024, "inv_chest_chain_03", "Corrupted Chestguard of the Warden", 4, "Chest Tier Token"], [278488, "inv_helm_armor_wildkingc60_d_01", "Thaloruun, Crown of the Wild King", 4, "Leather Head"], [278495, "inv_jewelry_amulet_02", "King's Covenant", 4, "Neck"], [279482, "inv_shoulder_04", "Mantle of Malignant Ascension", 4, "Leather Shoulder"], [278481, "inv_misc_desecrated_mailshoulder", "Final Bloom Spaulders", 4, "Mail Shoulder"], [280205, "inv_misc_cape_03", "Cloak of Wild Majesty", 4, "Back"], [280210, "inv_chest_leather_08", "Ritualforged Breastplate", 4, "Mail Chest"], [280208, "inv_bracer_cloth_raidmagehyjalc60_d_01", "Bracers of the Unmade King", 4, "Cloth Wrist"], [280211, "inv_bracer_plate_raidpaladinhyjalc60_d_01", "Bracers of Borrowed Power", 4, "Plate Wrist"], [280209, "inv_gauntlets_25", "Gloves of Stolen Divinity", 4, "Leather Hands"], [278486, "inv_pants_plate_05", "Mortal King Legguards", 4, "Plate Legs"], [280212, "inv_jewelry_ring_ahnqiraj_05", "Band of Fallen Ambition", 4, "Finger"], [280213, "inv_jewelry_ring_45", "Darkened Apotheosis Signet", 4, "Finger"], [291869, "icon_upgradestone_beast_epic", "Wild God's Blessing", 4, "Trinket"], [278487, "icon_upgradestone_beast_legendary", "Wild God's Favor", 4, "Trinket"], [280207, "spell_fire_enchantweapon", "Amalgamation Splitter", 4, "One-Hand"], [278477, "inv_staff_2h_raidhyjalc60_d_01", "Sorlandris, Branch of a Thousand Shapes", 4, "Two-Hand"], [278478, "inv_sword_2h_raidhyjalc60_d_01", "Temerabor, Greatsword of Reckoning", 4, "Two-Hand"], [278427, "inv_mace_2h_raidhyjalc60_d_01", "Worldspine Maul", 4, "Two-Hand"], [280603, "7949972", "Mossmane Groverunner", 4, "Miscellaneous"], [266436, "spell_lfieblood", "Undying Leaf", 5, ""]]
+};
+
+/* ===================== RENDERING (no need to edit) ===================== */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SVG = {
+  tank: '<svg viewBox="0 0 24 24" fill="#cfe6ff"><path d="M12 2 4 5v6c0 5 3.4 9.5 8 11 4.6-1.5 8-6 8-11V5l-8-3z"/></svg>',
+  healer: '<svg viewBox="0 0 24 24" fill="#d6ffe0"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>',
+  dps: '<svg viewBox="0 0 24 24" fill="#ffd9d9"><path d="M20 2l2 2-11 11 2 2-2 2-2-2-4 4-2-2 4-4-2-2 2-2 2 2L20 2z"/></svg>',
+  important: '<svg viewBox="0 0 24 24" fill="#fff2cc"><path d="M10 3h4l-.7 12h-2.6L10 3zm2 14.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg>',
+  interrupt: '<svg viewBox="0 0 24 24" fill="#ffe0cc"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 3a7 7 0 0 1 5.6 11.2L7.8 6.4A7 7 0 0 1 12 5zM6.4 7.8l9.8 9.8A7 7 0 0 1 6.4 7.8z"/></svg>',
+  dispel: '<svg viewBox="0 0 24 24" fill="#ead9ff"><path d="M12 2l2.2 6.6H21l-5.5 4 2.1 6.6L12 15.2 6.4 19.2l2.1-6.6L3 8.6h6.8z"/></svg>'
+};
+const TAG_LABEL = { tank: "Tank", healer: "Healer", dps: "DPS", important: "Important", interrupt: "Interrupt", dispel: "Dispel / Decurse" };
+const tagHTML = t => SVG[t] ? `<span class="tag ${t}" title="${TAG_LABEL[t]}">${SVG[t]}</span>` : "";
+const FALLBACK_ICON = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34"><rect width="34" height="34" fill="#2a2f3a"/><text x="17" y="23" font-size="18" text-anchor="middle" fill="#8b93a3" font-family="sans-serif">?</text></svg>');
+const iconSrc = i => !i ? FALLBACK_ICON : (/^(https?:|data:|\.|\/)/.test(i) || i.includes(".") ? i : ICON_BASE + i + ".jpg");
+const initials = n => n.split(/\s+/).filter(w => /^[A-Z]/.test(w)).map(w => w[0]).join("").slice(0, 2);
+const legendHTML = `<div class="legend">${Object.keys(SVG).map(t => `<span>${tagHTML(t)}${TAG_LABEL[t]}</span>`).join("")}</div>`;
+const whSlug = n => n.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const whUrl = a => a.spell ? `${WH_BASE}spell=${a.spell}/${whSlug(a.name)}` : a.npc ? `${WH_BASE}npc=${a.npc}/${whSlug(a.name)}` : "";
+const abLink = (a, inner, cls = "") => whUrl(a)
+  ? `<a href="${whUrl(a)}" target="_blank" rel="noopener" class="${cls}" data-wh-icon-size="false">${inner}</a>` : inner;
+const ROLE_ICON = { tank: "tank", heal: "healer", dps: "dps", all: "all" };
+SVG.all = '<svg viewBox="0 0 24 24" fill="#fff2cc"><circle cx="8" cy="7" r="3"/><circle cx="16" cy="7" r="3"/><path d="M2 20c0-3.5 2.7-6 6-6s6 2.5 6 6zm12.5 0c0-2.2-.8-4.1-2.1-5.4.9-.4 2-.6 3.1-.6 3.3 0 6 2.5 6 6z"/></svg>';
+/* Turns every full boss-ability name in a piece of (already escaped) text into a Wowhead link */
+let LINKS = null;
+const setLinks = abilities => {
+  const list = abilities.filter(a => a.spell || a.npc).sort((x, y) => y.name.length - x.name.length);
+  LINKS = list.length ? { re: new RegExp("\\b(" + list.map(a => a.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(?![\\w-])", "g"),
+                          map: Object.fromEntries(list.map(a => [a.name, whUrl(a)])) } : null;
+};
+const linkify = text => {
+  const t = esc(text);
+  return LINKS ? t.replace(LINKS.re, n => `<a class="ref" href="${LINKS.map[n]}" target="_blank" rel="noopener">${n}</a>`) : t;
+};
+/* Positioning diagrams: one image, or a tabbed viewer when there are several */
+const diagramImg = (d, b, i) => `<a href="${esc(d.src)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(d.src)}" alt="${esc(b.name)} positioning: ${esc(d.label)}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'dfail',textContent:'Open positioning diagram${d.label ? ' (' + esc(d.label).replace(/'/g, '') + ')' : ''} ↗'}))"></a>`;
+const diagramHTML = b => {
+  const raw = [].concat(b.diagram || []);
+  const list = raw.map((d, i) => typeof d === "string" ? { src: d, label: raw.length > 1 ? `View ${i + 1}` : "" } : d);
+  if (!list.length) return "";
+  if (list.length === 1) return `<h4>Positioning</h4><div class="diagram">${diagramImg(list[0], b, 0)}</div>`;
+  return `<h4>Positioning</h4><div class="dgal">
+    <div class="dtabs">${list.map((d, i) => `<button type="button" class="dtab${i ? "" : " on"}" data-i="${i}">${esc(d.label)}</button>`).join("")}</div>
+    <div class="dview">${list.map((d, i) => `<div class="diagram dslide"${i ? " hidden" : ""}>${diagramImg(d, b, i)}</div>`).join("")}
+      <button type="button" class="dnav prev" aria-label="Previous diagram">‹</button><button type="button" class="dnav next" aria-label="Next diagram">›</button>
+      <span class="dcount">1 / ${list.length}</span></div></div>`;
+};
+document.addEventListener("click", e => {
+  const g = e.target.closest(".dgal"); if (!g) return;
+  const tabs = [...g.querySelectorAll(".dtab")], slides = [...g.querySelectorAll(".dslide")];
+  let cur = tabs.findIndex(t => t.classList.contains("on")), to = null;
+  if (e.target.closest(".dtab")) to = +e.target.closest(".dtab").dataset.i;
+  else if (e.target.closest(".dnav.prev")) to = (cur - 1 + tabs.length) % tabs.length;
+  else if (e.target.closest(".dnav.next")) to = (cur + 1) % tabs.length;
+  if (to === null) return;
+  tabs.forEach((t, i) => t.classList.toggle("on", i === to));
+  slides.forEach((sl, i) => sl.hidden = i !== to);
+  g.querySelector(".dcount").textContent = `${to + 1} / ${tabs.length}`;
+});
+/* Boss with no guide yet: header, basic info and a "coming soon" notice */
+const pendingHTML = (b, raid, id, rid) => `
+      <section class="boss pending" id="${id}" data-raid="${rid}">
+        <div class="boss-head">
+          ${b.image ? `<img class="portrait" src="${esc(b.image)}" alt="${esc(b.name)}" onerror="this.outerHTML='<div class=&quot;portrait ph&quot;>${esc(initials(b.name))}</div>'">`
+                    : `<div class="portrait ph">${esc(initials(b.name))}</div>`}
+          <div><h3>${esc(b.name)}</h3>
+          <div class="wing">${esc(raid.name)}${b.wing ? " · " + esc(b.wing) : ""}</div></div>
+        </div>
+        <div class="summary">${linkify(b.summary)}</div>
+        ${b.known && b.known.length ? `<h4>Known so far</h4><ul class="known">${b.known.map(k => `<li>${linkify(k)}</li>`).join("")}</ul>` : ""}
+        <div class="coming"><span class="coming-icon">⏳</span><div><b>Full guide coming soon</b><br>
+          Abilities, positioning and role strategy will be added once a guide is available.</div></div>
+      </section>`;
+/* Loot: collapsed by default; item names/icons link to Wowhead (Forever) and get Wowhead hover tooltips */
+const lootHTML = b => {
+  const items = LOOT[b.slug] || [];
+  if (!items.length) return "";
+  return `<details class="lootbox"><summary><span class="lt">Loot</span><span class="lc">${items.length} items</span><span class="chev">▸</span></summary>
+    <table class="loot-table"><tbody>${items.map(([id, icon, name, q, type]) => {
+      const url = `${WH_BASE}item=${id}`;
+      return `<tr><td class="li"><a href="${url}" target="_blank" rel="noopener" data-wh-icon-added="true"><img class="aicon sm" loading="lazy" src="${esc(iconSrc(icon))}" alt="" onerror="this.onerror=null;this.src=FALLBACK_ICON"></a></td>
+        <td><a class="item q${q}" href="${url}" target="_blank" rel="noopener" data-wh-icon-added="true">${esc(name)}</a></td><td class="lty">${esc(type)}</td></tr>`;
+    }).join("")}</tbody></table></details>`;
+};
+const roleBlock = (cls, title, items) => items && items.length
+  ? `<div class="role ${cls}"><h5><span class="tag ${ROLE_ICON[cls]}">${SVG[ROLE_ICON[cls]]}</span>${title}</h5><ul>${items.map(i => `<li>${linkify(i)}</li>`).join("")}</ul></div>` : "";
+
+function render() {
+  const toc = document.getElementById("toc");
+  const content = document.getElementById("content");
+  let tocHTML = "", html = "";
+  RAIDS.forEach(raid => {
+    const rid = raid.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    tocHTML += `<div class="raid-group" data-raid="${rid}"><h2>${esc(raid.name)}</h2>`;
+    const rInit = esc(initials(raid.name.replace(/'s\b/g, "")));
+    html += `<div class="raid-header" id="${rid}" data-raid="${rid}">
+      ${raid.avatar ? `<img class="raid-avatar" src="${esc(raid.avatar)}" alt="" onerror="this.outerHTML='<div class=&quot;raid-avatar ph&quot;>${rInit}</div>'">` : `<div class="raid-avatar ph">${rInit}</div>`}
+      <div><div class="rh-kicker">Raid · ${raid.bosses.length} boss${raid.bosses.length === 1 ? "" : "es"} in this reference</div>
+      <h2>${esc(raid.name)}</h2>${raid.note ? `<p>${esc(raid.note)}</p>` : ""}</div></div>`;
+    raid.bosses.forEach((b, i) => {
+      const id = `${rid}--${b.slug}`;
+      setLinks(b.abilities);
+      tocHTML += `<a href="#${id}" data-id="${id}"><span class="n">${i + 1}</span>${esc(b.name)}${b.pending ? ' <span class="soon">soon</span>' : ""}</a>`;
+      if (b.pending) { html += pendingHTML(b, raid, id, rid); return; }
+      html += `
+      <section class="boss" id="${id}" data-raid="${rid}">
+        <div class="boss-grid">
+          <div class="col-left">
+            <div class="boss-head">
+              ${b.image ? `<img class="portrait" src="${esc(b.image)}" alt="${esc(b.name)}" onerror="this.outerHTML='<div class=&quot;portrait ph&quot;>${esc(initials(b.name))}</div>'">`
+                        : `<div class="portrait ph" title="No boss image yet">${esc(initials(b.name))}</div>`}
+              <div><h3>${esc(b.name)}</h3>
+              <div class="wing">${esc(raid.name)}${b.wing ? " · " + esc(b.wing) : ""}</div></div>
+            </div>
+            <div class="stats">
+              ${b.difficulty ? `<div class="stat">Difficulty <b>${esc(b.difficulty)}</b></div>` : ""}
+              ${b.length ? `<div class="stat">Length <b>${esc(b.length)}</b></div>` : ""}
+              ${b.setup ? `<div class="stat">${esc(b.setup)}</div>` : ""}
+            </div>
+            <div class="summary">${linkify(b.summary)}</div>
+            <h4>Abilities</h4>
+            ${legendHTML}
+            <table><thead><tr><th>Ability</th><th>Timing</th><th>What it does</th></tr></thead><tbody>
+              ${b.abilities.map(a => `<tr><td class="ab"><div class="abwrap">${abLink(a, `<img class="aicon" loading="lazy" src="${esc(iconSrc(a.icon))}" alt="" onerror="this.onerror=null;this.src=FALLBACK_ICON">`)}<div>${abLink(a, esc(a.name), "abname")}${a.tags && a.tags.length ? `<div class="tags">${a.tags.map(tagHTML).join("")}</div>` : ""}</div></div></td><td class="tm">${esc(a.timing || "")}</td><td>${linkify(a.desc)}</td></tr>`).join("")}
+            </tbody></table>
+            ${b.tips && b.tips.length ? `<h4>Key notes</h4><div class="tips"><h5>⚠ Watch for</h5><ul>${b.tips.map(t => `<li>${linkify(t)}</li>`).join("")}</ul></div>` : ""}
+            ${lootHTML(b)}
+          </div>
+          <div class="col-right">
+            ${diagramHTML(b)}
+            <h4>Strategy</h4>
+            <div class="roles">
+              ${roleBlock("all", "Everyone / Positioning", b.roles.all)}
+              ${roleBlock("tank", "Tanks", b.roles.tank)}
+              ${roleBlock("heal", "Healers", b.roles.heal)}
+              ${roleBlock("dps", "DPS", b.roles.dps)}
+            </div>
+          </div>
+        </div>
+      </section>`;
+    });
+    tocHTML += `</div>`;
+  });
+  toc.innerHTML = tocHTML;
+  content.innerHTML = html;
+}
+
+function setupSearch() {
+  const input = document.getElementById("search");
+  input.addEventListener("input", () => {
+    const q = input.value.trim().toLowerCase();
+    document.querySelectorAll(".boss").forEach(sec => {
+      const match = !q || sec.textContent.toLowerCase().includes(q);
+      sec.classList.toggle("hidden", !match);
+      const link = document.querySelector(`#toc a[data-id="${sec.id}"]`);
+      if (link) link.classList.toggle("hidden", !match);
+    });
+    document.querySelectorAll("[data-raid]").forEach(el => {
+      if (el.classList.contains("boss")) return;
+      const anyVisible = document.querySelectorAll(`.boss[data-raid="${el.dataset.raid}"]:not(.hidden)`).length > 0;
+      el.classList.toggle("hidden", !anyVisible);
+    });
+  });
+}
+
+function setupActiveLink() {
+  const links = document.querySelectorAll("#toc a");
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.toggle("active", l.dataset.id === e.target.id));
+      }
+    });
+  }, { rootMargin: "-20% 0px -70% 0px" });
+  document.querySelectorAll(".boss").forEach(s => obs.observe(s));
+}
+
+render();
+setupSearch();
+/* Wowhead hover tooltips (needs internet; harmless if unavailable) */
+window.whTooltips = { colorLinks: false, iconizeLinks: false, renameLinks: false };
+(() => { const t = document.createElement("script"); t.src = "https://wow.zamimg.com/js/tooltips.js"; t.async = true; document.body.appendChild(t); })();
+setupActiveLink();
+</script>
+</body>
+</html>
